@@ -1,0 +1,19 @@
+<!doctype html>
+<html lang="it"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Officina meccanica · Area docente</title><meta name="robots" content="noindex">
+<link rel="icon" href="data:,"><link rel="stylesheet" href="css/stile.css"><style>html,body{overflow:auto}main{max-width:560px;margin:0 auto;padding:22px 16px 40px}h1{font-size:23px;margin-bottom:6px}label{display:block;margin-top:14px}h2{font-size:18px;margin:26px 0 6px}a{color:var(--tocca)}</style>
+<script type="importmap">{"imports":{"three":"./js/vendor/three.module.min.js"}}</script></head>
+<body><main><h1>Prepara una prova</h1><p class="tenue">Scegli incarico, livello e collaudi. Tutti gli studenti con lo stesso link avranno gli stessi dati.</p>
+<label>Numero dell’incarico (da 1 a 99999)<input class="campo" id="n" inputmode="numeric" value="1"></label>
+<label>Livello<select class="campo" id="l"><option value="osservazione">Osservazione: niente calcoli</option><option value="guidato" selected>Calcolo guidato</option><option value="libero">Calcolo libero, braccio inclinato</option></select></label>
+<label>Collaudi concessi<select class="campo" id="p"><option>1</option><option>2</option><option>3</option><option selected>4</option><option>6</option></select></label>
+<div class="resp bene" id="dati" aria-live="polite"></div>
+<input class="campo" id="link" readonly aria-label="link della prova"><button class="primario" id="copia">Copia il link</button><button class="secondario" id="apri">Provalo</button>
+<h2>Da sapere</h2><p>Questa pagina non ha password: chi ha l’indirizzo può aprirla. Non mostra le soluzioni e non salva nulla.</p><p>I risultati restano sul telefono dello studente. Un punteggio arrivato con un link si può falsificare: per un voto guarda lo schermo o la scheda compilata.</p><p><a href="index.html">Torna all’officina</a></p></main>
+<script type="module">
+import { incarico } from './js/fisica/gru.js';
+const $ = s => document.querySelector(s), n = () => Math.min(99999, Math.max(1, parseInt($('#n').value) || 1));
+function agg() { const l = $('#l').value, i = incarico(n(), l); $('#link').value = new URL(`index.html?incarico=${n()}&livello=${l}&prove=${$('#p').value}`, location.href).href; $('#dati').textContent = `Bilance ${i.m1} e ${i.m2} kg, appoggi a ${Math.round(i.d * 1000)} mm${i.alfa0 ? `, braccio a ${Math.round(i.alfa0 * 57.2958)}°` : ''}.`; }
+for (const e of ['#n', '#l', '#p']) $(e).addEventListener('input', agg); agg();
+$('#copia').onclick = async () => { try { await navigator.clipboard.writeText($('#link').value); $('#copia').textContent = 'Link copiato'; } catch { $('#link').select(); $('#copia').textContent = 'Selezionato: copialo'; } setTimeout(() => $('#copia').textContent = 'Copia il link', 2000); };
+$('#apri').onclick = () => location.href = $('#link').value;
+</script></body></html>
