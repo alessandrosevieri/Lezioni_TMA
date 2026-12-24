@@ -7,7 +7,7 @@ function nota(f0, f1, vol, dur, tipo = 'sine', quando = 0) { if (!ctx || !suono.
 export const S = {
   scatto() { nota(900, 380, .12, .05, 'square'); soffio(2600, 3, .16, .05); }, pompa(q) { soffio(420 + 300 * q, 2, .30, .16); nota(150 - 50 * q, 80, .16, .12); soffio(3000, 5, .06, .04, 'bandpass', .02); },
   cigolio(q) { nota(160 + Math.random() * 90, 240 + 200 * q, .05 + .1 * q, .28, 'sawtooth'); }, metro() { soffio(4200, 4, .10, .12); }, bip() { nota(1500, 1500, .08, .07); }, ok() { nota(620, 620, .12, .12); nota(930, 930, .12, .2, 'sine', .11); }, no() { nota(220, 170, .16, .2, 'triangle'); },
-  colpo() { nota(90, 40, .5, .25); soffio(700, 1, .4, .16); }, rotola(v) { soffio(180, .8, .10 * v, .12); }, schianto() { nota(70, 28, .9, .7); soffio(500, .5, .9, .5, 'lowpass'); for (let i = 0; i < 6; i++) nota(500 + Math.random() * 1500, 300, .12, .3, 'triangle', .04 + i * .06); }, stacco() { soffio(900, 2, .25, .2); nota(300, 200, .1, .2, 'triangle'); }
+  colpo() { nota(90, 40, .5, .25); soffio(700, 1, .4, .16); }, rotola(v) { soffio(180, .8, .10 * v, .12); }, gratta(q) { soffio(1500 + 700 * q, 6, .03 + .28 * q, .07); nota(95 + 40 * q, 70, .02 + .12 * q, .06, 'square'); }, fruscio(q) { soffio(2400, 1, .015 + .03 * q, .10); }, schianto() { nota(70, 28, .9, .7); soffio(500, .5, .9, .5, 'lowpass'); for (let i = 0; i < 6; i++) nota(500 + Math.random() * 1500, 300, .12, .3, 'triangle', .04 + i * .06); }, stacco() { soffio(900, 2, .25, .2); nota(300, 200, .1, .2, 'triangle'); }
 };
 
 // Motore del banco: un ronzio continuo che segue giri e carico (0..1).

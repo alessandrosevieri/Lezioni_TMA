@@ -192,3 +192,5 @@ export class Collaudo {
   }
   assesta(dt) { if (this.vel > 0) this.vel = 0; if (this.esito !== 'ribaltata') this.ruota(this.fase === 'tiro' ? this.teta : this.tetaEq, dt, 2.5); }
 }
+
+export const riassunto = i => `Motore ${i.massa} kg (bilance ${i.m1} e ${i.m2} kg), appoggi a ${Math.round(i.d * 1000)} mm${i.alfa0 ? `, braccio a ${Math.round(i.alfa0 / RAD)}°` : ''}.`;

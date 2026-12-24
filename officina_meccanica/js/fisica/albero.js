@@ -97,3 +97,5 @@ export class Prova {
     }
   }
 }
+
+export const riassunto = i => `Motore da ${String(i.kW).replace('.', ',')} kW, albero a ${i.n} giri/min${i.volano ? `, cinghia inclinata di ${Math.round(i.beta / RAD)}°, puleggia-volano da ${i.volano} kg` : ''}.`;

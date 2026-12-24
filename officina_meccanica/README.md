@@ -4,9 +4,11 @@ Simulazioni di officina per la classe terza. Missioni:
 
 - **La gru da officina**: baricentro, momenti, ribaltamento, flessione del braccio
 - **L’albero con puleggia**: flesso-torsione, momento ideale, fatica, freccia
+- **Il cuscinetto che canta**: reazioni, carico equivalente, durata, vincolato e libero, montaggio
 
 - `index.html`: la gru
 - `albero.html`: l’albero con puleggia
+- `cuscinetti.html`: i cuscinetti
 - `../docente.html`: lezioni visibili e prove
 
 ## Pubblicare con GitHub Pages
@@ -15,7 +17,7 @@ Le istruzioni sono nel README principale del repository.
 Aprire `index.html` con un doppio clic non basta: i moduli JavaScript funzionano solo da un indirizzo web.
 
 ## Correggere testi e valori
-Tutto è in `js/missioni/` (`gru-dati.js` e `albero-dati.js`): testi, aiuti, margini richiesti, costi, materiali. Dopo una modifica: `node test/fisica.test.mjs` e `node test/albero.test.mjs`.
+Tutto è in `js/missioni/` (`gru-dati.js`, `albero-dati.js`, `cuscinetti-dati.js`): testi, aiuti, margini richiesti, costi, materiali. Dopo una modifica: `node test/fisica.test.mjs`, `node test/albero.test.mjs` e `node test/cuscinetti.test.mjs`.
 
 | Cartella | Contenuto |
 |---|---|
@@ -28,6 +30,8 @@ Tutto è in `js/missioni/` (`gru-dati.js` e `albero-dati.js`): testi, aiuti, mar
 
 ## Semplificazioni dichiarate
 **Albero:** si trascurano il peso dell’albero, il taglio e, nel calcolo guidato, il peso della puleggia. Cave e spigoli sono compresi in un limite di fatica ridotto (un quarto di R_m). La curva di fatica è semplificata.
+
+**Cuscinetti:** solo radiali rigidi a sfere. I fattori e e Y sono fissi per ogni incarico. I coefficienti C sono valori tipici: per un lavoro vero si usa il catalogo del costruttore. Lo sporco, l’acqua e un montaggio sbagliato riducono la durata con un fattore scelto per la simulazione.
 
 **Gru:**
 - Nei calcoli si trascurano il peso del braccio, i giochi e lo sbandamento laterale.
