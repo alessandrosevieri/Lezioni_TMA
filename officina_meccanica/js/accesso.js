@@ -2,7 +2,8 @@
 export const LEZIONI = [
   { id: 'gru', titolo: 'La gru da officina', sotto: 'Estrai il motore senza ribaltare la gru e senza piegare il braccio.', temi: 'Baricentro, momenti, flessione', url: 'officina_meccanica/index.html', dati: './missioni/gru-dati.js' },
   { id: 'albero', titolo: 'L’albero con puleggia', sotto: 'Scopri perché si spezza e costruiscine uno che duri.', temi: 'Flessione e torsione insieme, fatica', url: 'officina_meccanica/albero.html', dati: './missioni/albero-dati.js' },
-  { id: 'cuscinetti', titolo: 'Il cuscinetto che canta', sotto: 'Ascolta la macchina, trova il guasto e scegli i cuscinetti giusti.', temi: 'Cuscinetti, reazioni, durata, montaggio', url: 'officina_meccanica/cuscinetti.html', dati: './missioni/cuscinetti-dati.js' }
+  { id: 'cuscinetti', titolo: 'Il cuscinetto che canta', sotto: 'Ascolta la macchina, trova il guasto e scegli i cuscinetti giusti.', temi: 'Cuscinetti, reazioni, durata, montaggio', url: 'officina_meccanica/cuscinetti.html', dati: './missioni/cuscinetti-dati.js' },
+  { id: 'cinghie', titolo: 'La cinghia che fischia', sotto: 'Scegli pulegge e cinghie, montale e tendile alla forza giusta.', temi: 'Rapporto, lunghezza, avvolgimento, numero di cinghie, tensione', url: 'officina_meccanica/cinghie.html', dati: './missioni/cinghie-dati.js' }
 ];
 const Q = new URLSearchParams(location.search), noto = id => LEZIONI.some(l => l.id === id);
 // La scelta del docente viaggia nel link: «gru-albero_20270120» = gru subito, albero dal 20 gennaio 2027.

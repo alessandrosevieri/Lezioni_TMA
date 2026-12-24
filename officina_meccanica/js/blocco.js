@@ -2,7 +2,7 @@
 import { DATI as D } from './missioni/gru-dati.js';
 import { verifica, momentoStabilizzante } from './fisica/gru.js';
 const g = D.g, C = D.gru;
-export const FATT = { N: 1, daN: 10, kN: 1000, m: 1, mm: .001, cm: .01, 'N·m': 1, 'N·mm': .001, 'kN·m': 1000, kg: 1, 'mm³': 1, 'cm³': 1000, 'N/mm²': 1, 'milioni di giri': 1 };
+export const FATT = { N: 1, daN: 10, kN: 1000, m: 1, mm: .001, cm: .01, 'N·m': 1, 'N·mm': .001, 'kN·m': 1000, kg: 1, 'mm³': 1, 'cm³': 1000, 'N/mm²': 1, 'milioni di giri': 1, '': 1, kW: 1, W: .001, 'giri/min': 1, '°': 1, 'm/s': 1, cinghie: 1 };
 export const leggi = s => { s = String(s).trim().replace(/\s/g, '').replace(',', '.'); return /^-?\d*\.?\d+$/.test(s) ? +s : NaN; };
 export const num = (x, d = 0) => (+x).toLocaleString('it-IT', { minimumFractionDigits: d, maximumFractionDigits: d, useGrouping: Math.abs(x) >= 10000 });
 
@@ -41,7 +41,7 @@ const vicino = (a, b, t = .02) => Math.abs(a - b) <= t * Math.abs(b) + 1e-9;
 // tipo: ok | vuoto | unita | impostazione | conto
 export function controlla(p, inc, cfg, testo, unita, libero) {
   const x = leggi(testo); if (Number.isNaN(x)) return { tipo: 'vuoto', msg: 'Scrivi un numero, con la virgola per i decimali.' };
-  const v = p.val(inc, cfg), u = x * FATT[unita]; if (p.id === 'x' ? Math.abs(u - v) <= .006 : Math.abs(u - v) <= Math.max(.02 * Math.abs(v), p.id === 'mz' ? 1 : 0)) return { tipo: 'ok' };
+  const v = p.val(inc, cfg), u = x * FATT[unita]; if (p.id === 'x' ? Math.abs(u - v) <= .006 : Math.abs(u - v) <= Math.max((p.tol || .02) * Math.abs(v), p.id === 'mz' ? 1 : 0)) return { tipo: 'ok' };
   for (const [a, msg] of p.alt(inc, cfg)) if (vicino(u, a) && !vicino(a, v)) return { tipo: 'impostazione', msg };
   for (const k of [10, 100, 1000, 1e4, 1e6]) if (vicino(u, v * k) || vicino(u, v / k)) return { tipo: 'unita', msg: 'Le cifre sono giuste, l’unità no. Controlla mm e m, N e daN, W e kW.' };
   if (vicino(u, -v)) return { tipo: 'conto', msg: 'Il valore c’è, il segno no.' };
