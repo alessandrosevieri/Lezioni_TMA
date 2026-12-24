@@ -6,6 +6,6 @@ Simulazioni di officina per Tecnologie meccaniche e applicazioni.
 - [L’albero con puleggia](officina_meccanica/albero.html): flessione e torsione insieme, fatica
 
 ## Decidere che cosa vedono gli studenti
-Dalla pagina `docente.html`, oppure cambiando l’elenco in `lezioni-visibili.json`: `gru`, `albero`.
+Tutto dalla pagina `docente.html`: si spuntano le lezioni e si manda il link (o il QR). La scelta è scritta nel link, quindi non serve toccare GitHub. Chi apre il sito senza link vede l’elenco di `lezioni-visibili.json`, di solito vuoto.
 
 Per pubblicare: *Settings → Pages → Deploy from a branch*, ramo `main`, cartella `/ (root)`.

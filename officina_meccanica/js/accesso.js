@@ -1,17 +1,23 @@
-// Quali lezioni vedono gli studenti. L'elenco aperto sta in /lezioni-visibili.json e si cambia dalla pagina docente.
+// Quali lezioni vedono gli studenti: lo decide il link preparato nella pagina docente.
 export const LEZIONI = [
   { id: 'gru', titolo: 'La gru da officina', sotto: 'Estrai il motore senza ribaltare la gru e senza piegare il braccio.', temi: 'Baricentro, momenti, flessione', url: 'officina_meccanica/index.html', dati: './missioni/gru-dati.js' },
   { id: 'albero', titolo: 'L’albero con puleggia', sotto: 'Scopri perché si spezza e costruiscine uno che duri.', temi: 'Flessione e torsione insieme, fatica', url: 'officina_meccanica/albero.html', dati: './missioni/albero-dati.js' }
 ];
-const Q = new URLSearchParams(location.search), buoni = v => (Array.isArray(v) ? v : []).filter(x => LEZIONI.some(l => l.id === x));
-export const daLink = () => Q.has('lezioni') ? buoni(Q.get('lezioni').split('-')) : null;
-export async function daFile() {
-  try { const r = await fetch(new URL('../../lezioni-visibili.json', import.meta.url).href + '?t=' + Date.now(), { cache: 'no-store' }); if (!r.ok) throw 0; const v = buoni((await r.json()).visibili); try { localStorage.setItem('off.visibili', JSON.stringify(v)); } catch { /* niente memoria */ } return v; }
-  catch { try { return buoni(JSON.parse(localStorage.getItem('off.visibili'))); } catch { return []; } }
+const Q = new URLSearchParams(location.search), noto = id => LEZIONI.some(l => l.id === id);
+// La scelta del docente viaggia nel link: «gru-albero_20270120» = gru subito, albero dal 20 gennaio 2027.
+export const oggi = () => { const d = new Date(); return d.getFullYear() * 10000 + (d.getMonth() + 1) * 100 + d.getDate(); };
+export const scrivi = v => v.map(x => x.dal ? x.id + '_' + x.dal : x.id).join('-');
+export const leggi = t => String(t || '').split('-').map(x => { const [id, dal] = x.split('_'); return { id, dal: /^\d{8}$/.test(dal || '') ? +dal : 0 }; }).filter(x => noto(x.id));
+export const aperte = t => leggi(t).filter(x => x.dal <= oggi()).map(x => x.id);
+const ricorda = { leggi() { try { return localStorage.getItem('off.scelta'); } catch { return null; } }, scrivi(t) { try { localStorage.setItem('off.scelta', t); } catch { /* niente memoria: resta il link */ } } };
+// Testo della scelta: dal link, altrimenti dall'ultimo link aperto su questo dispositivo.
+export const scelta = () => { if (Q.has('lezioni')) { const t = scrivi(leggi(Q.get('lezioni'))); if (t && !Q.has('anteprima')) ricorda.scrivi(t); return t; } return ricorda.leggi(); };
+export async function visibili() {
+  const t = scelta(); if (t !== null) return aperte(t);                                          // senza link vale l'elenco di base, di solito vuoto
+  try { const r = await fetch(new URL('../../lezioni-visibili.json', import.meta.url).href + '?t=' + Date.now(), { cache: 'no-store' }); return ((await r.json()).visibili || []).filter(noto); } catch { return []; }
 }
-export const visibili = async () => daLink() ?? await daFile();
 // Una missione si apre se è fra quelle visibili, oppure da un link del docente o di una sfida.
 export async function consenti(id) {
   if (Q.has('incarico') || Q.has('sfida') || Q.has('docente')) return true; if ((await visibili()).includes(id)) return true;
-  document.body.innerHTML = '<main style="max-width:460px;margin:18vh auto;padding:0 20px"><h1 style="font-size:23px;margin:0 0 8px">Questa lezione non è ancora aperta</h1><p style="color:#b3babc">La apre il docente quando è il momento.</p><p><a style="color:#f29a2e" href="../">Vai alle lezioni aperte</a></p></main>'; return false;
+  document.body.innerHTML = '<main style="max-width:460px;margin:18vh auto;padding:0 20px"><h1 style="font-size:23px;margin:0 0 8px">Questa lezione non è ancora aperta</h1><p style="color:#b3babc">Usa l’ultimo link che ti ha mandato il docente.</p><p><a style="color:#f29a2e" href="../">Vai alle lezioni aperte</a></p></main>'; return false;
 }
