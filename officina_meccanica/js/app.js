@@ -1,4 +1,5 @@
 // Interfaccia della missione: collega fisica, scena, calcolo e sfida.
+import { consenti } from './accesso.js';
 import { DATI as D, CLIENTI, TESTI, SCHEDE, SCOPO } from './missioni/gru-dati.js';
 import * as F from './fisica/gru.js';
 import { Scena, forzeStatiche } from './grafica/scena.js';
@@ -301,4 +302,4 @@ function avvia() {
   $('#caricamento').remove(); requestAnimationFrame(ciclo);
   if (Q.has('collaudo')) window.officina = { get S() { return S; }, get inc() { return inc; }, get col() { return col; }, get film() { return film; }, sc, F, set veloce(v) { veloce = v; }, mostraFilm };
 }
-avvia();
+if (await consenti('gru')) avvia();

@@ -9,3 +9,9 @@ export const S = {
   cigolio(q) { nota(160 + Math.random() * 90, 240 + 200 * q, .05 + .1 * q, .28, 'sawtooth'); }, metro() { soffio(4200, 4, .10, .12); }, bip() { nota(1500, 1500, .08, .07); }, ok() { nota(620, 620, .12, .12); nota(930, 930, .12, .2, 'sine', .11); }, no() { nota(220, 170, .16, .2, 'triangle'); },
   colpo() { nota(90, 40, .5, .25); soffio(700, 1, .4, .16); }, rotola(v) { soffio(180, .8, .10 * v, .12); }, schianto() { nota(70, 28, .9, .7); soffio(500, .5, .9, .5, 'lowpass'); for (let i = 0; i < 6; i++) nota(500 + Math.random() * 1500, 300, .12, .3, 'triangle', .04 + i * .06); }, stacco() { soffio(900, 2, .25, .2); nota(300, 200, .1, .2, 'triangle'); }
 };
+
+// Motore del banco: un ronzio continuo che segue giri e carico (0..1).
+let mot; export function motore(giri, carico) {
+  if (!ctx) return; if (!mot) { const o = ctx.createOscillator(), o2 = ctx.createOscillator(), f = ctx.createBiquadFilter(), g = ctx.createGain(); o.type = 'sawtooth'; o2.type = 'triangle'; f.type = 'lowpass'; g.gain.value = 0; o.connect(f); o2.connect(f); f.connect(g).connect(out); o.start(); o2.start(); mot = { o, o2, f, g }; }
+  const t = ctx.currentTime, v = suono.attivo ? giri : 0; mot.o.frequency.setTargetAtTime(30 + 70 * giri - 8 * carico, t, .06); mot.o2.frequency.setTargetAtTime(61 + 140 * giri - 14 * carico, t, .06); mot.f.frequency.setTargetAtTime(180 + 420 * carico, t, .08); mot.g.gain.setTargetAtTime(v * (.035 + .07 * carico), t, .08);
+}

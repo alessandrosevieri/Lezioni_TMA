@@ -1,9 +1,13 @@
 # Officina meccanica
 
-Simulazioni di officina per la classe terza. Prima missione: **La gru da officina** (baricentro, momenti, ribaltamento, flessione del braccio).
+Simulazioni di officina per la classe terza. Missioni:
 
-- `index.html`: la missione per gli studenti
-- `docente.html`: prepara una prova e copia il link
+- **La gru da officina**: baricentro, momenti, ribaltamento, flessione del braccio
+- **L’albero con puleggia**: flesso-torsione, momento ideale, fatica, freccia
+
+- `index.html`: la gru
+- `albero.html`: l’albero con puleggia
+- `../docente.html`: lezioni visibili e prove
 
 ## Pubblicare con GitHub Pages
 Le istruzioni sono nel README principale del repository.
@@ -11,7 +15,7 @@ Le istruzioni sono nel README principale del repository.
 Aprire `index.html` con un doppio clic non basta: i moduli JavaScript funzionano solo da un indirizzo web.
 
 ## Correggere testi e valori
-Tutto è in `js/missioni/gru-dati.js`: testi, aiuti, margini richiesti, bracci, costi, materiali. Dopo una modifica: `node test/fisica.test.mjs`.
+Tutto è in `js/missioni/` (`gru-dati.js` e `albero-dati.js`): testi, aiuti, margini richiesti, costi, materiali. Dopo una modifica: `node test/fisica.test.mjs` e `node test/albero.test.mjs`.
 
 | Cartella | Contenuto |
 |---|---|
@@ -23,6 +27,9 @@ Tutto è in `js/missioni/gru-dati.js`: testi, aiuti, margini richiesti, bracci, 
 | `test` | prove numeriche della fisica |
 
 ## Semplificazioni dichiarate
+**Albero:** si trascurano il peso dell’albero, il taglio e, nel calcolo guidato, il peso della puleggia. Cave e spigoli sono compresi in un limite di fatica ridotto (un quarto di R_m). La curva di fatica è semplificata.
+
+**Gru:**
 - Nei calcoli si trascurano il peso del braccio, i giochi e lo sbandamento laterale.
 - I tubi hanno spigoli vivi: i valori di catalogo sono un po’ più bassi.
 - Il colpo sul giunto del pavimento è un aumento breve del carico fino a 1,5 volte.
