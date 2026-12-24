@@ -65,10 +65,6 @@ export function vincoloPer(inc, v, cfg) {
     .find(x => !rispetta(x, v) && s.some(y => rispetta(x, y))) || null;
 }
 export const rispetta = (x, v) => !x || (x.tipo === 'costo' ? v.costo <= x.max : x.tipo === 'peso' ? v.peso <= x.max : x.tipo === 'sbalzo' ? !v.mezzo : v.gR >= x.min);
-export function indice(inc, v, { rotture = 0, misure = 0, previste = 0, prove = 1 } = {}) {
-  const voci = { sicurezza: v.ok ? 20 : 0, costo: Math.round(20 * Math.min(1, inc.minimi.costo / v.costo)), peso: Math.round(20 * Math.min(1, inc.minimi.peso / v.peso)), prove: Math.max(0, 20 - 8 * rotture - 4 * Math.max(0, prove - 1 - rotture)), ragionamento: Math.round(10 * Math.min(1, misure) + 10 * Math.min(1, previste)) };
-  return { voci, totale: v.ok ? Object.values(voci).reduce((a, b) => a + b, 0) : 0 };
-}
 // Fatica: curva semplificata. Sotto il limite la durata è infinita.
 export const cicli = (sigma, lim) => sigma <= lim ? Infinity : 2e6 * (lim / sigma) ** 5;
 

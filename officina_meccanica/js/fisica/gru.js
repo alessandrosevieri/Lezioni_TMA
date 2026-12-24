@@ -88,17 +88,6 @@ export function rispetta(x, v, cfg) {
   return x.tipo === 'dischi' ? cfg.dischi <= x.max : x.tipo === 'costo' ? v.costo <= x.max : x.tipo === 'peso' ? v.peso <= x.max : v.K >= x.min;
 }
 
-// Indice tecnico, massimo 100: cinque voci da 20.
-export function indice(inc, v, { rotture = 0, misure = 0, previste = 0, prove = 1 } = {}) {
-  const voci = {
-    sicurezza: v.ok ? 20 : 0,
-    costo: Math.round(20 * Math.min(1, inc.minimi.costo / v.costo)),
-    peso: Math.round(20 * Math.min(1, inc.minimi.peso / v.peso)),
-    prove: Math.max(0, 20 - 8 * rotture - 3 * Math.max(0, prove - 1 - rotture)),
-    ragionamento: Math.round(10 * Math.min(1, misure) + 10 * Math.min(1, previste))
-  };
-  return { voci, totale: v.ok ? Object.values(voci).reduce((a, b) => a + b, 0) : 0 };
-}
 
 // ---- Collaudo: la gru lavora davvero, passo per passo --------------------
 export const PASSO = 1 / 240;
