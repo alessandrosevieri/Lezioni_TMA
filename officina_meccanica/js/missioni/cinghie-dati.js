@@ -45,7 +45,7 @@ export const TESTI = {
     strappata: { t: 'Corde rotte dal cacciavite', d: 'Forzata sul bordo della puleggia, la cinghia ha rotto le corde interne. Da fuori non si vedeva.' },
     giri: { t: 'Velocità sbagliata', d: 'La trasmissione regge, ma la macchina non gira alla velocità richiesta.' }
   },
-  rimedi: { slitta: 'Allontana il motore finché la forza alla freccia giusta rientra nel campo.', sovraccarico: 'Servono più cinghie, oppure una puleggia del motore più grande.', tesa: 'Avvicina un poco il motore: la forza alla freccia giusta era troppo alta.', strappata: 'Avvicina il motore prima di infilare le cinghie: devono entrare a mano.', giri: 'Controlla il rapporto i = D/d.' },
+  rimedi: { slitta: 'Allontana il motore finché la forza alla freccia giusta rientra nel campo.', sovraccarico: 'Non toccare la tensione: servono più cinghie, oppure una puleggia del motore più grande.', tesa: 'Avvicina un poco il motore: la forza alla freccia giusta era troppo alta.', strappata: 'Avvicina il motore prima di infilare le cinghie: devono entrare a mano.', giri: 'Controlla il rapporto i = D/d.' },
   aiuti: {
     ascolta: ['Un fischio e un cuscinetto che scotta hanno cause opposte.', 'Confronta la freccia con la regola: 1,5 mm ogni 100 mm.', 'Principio: poca tensione fa slittare, troppa carica i cuscinetti.'],
     scelta: ['Il rapporto fra i diametri decide i giri della macchina.', 'Se una cinghia porta poca potenza, quante ne servono per portarla tutta?', 'Principio: una puleggia più grande fa correre di più la cinghia, che trasmette più potenza.'],

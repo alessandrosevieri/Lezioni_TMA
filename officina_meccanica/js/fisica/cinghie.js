@@ -14,7 +14,7 @@ export function verifica(inc, c, T0 = null, leva = false) {
   const cent = D.massaMetro * v * v, T0r = 500 * (2.5 - Cg) / Cg * Pc / (c.z * v) + cent, fMin = forzaA(T0r, fr, t), fMax = fMin * 1.5;
   const Imin = I - D.corsa, Imax = I + D.corsa, Im = I0 - .0075 * c.L, tocca = (c.d + c.D) / 2 + 12 > Imin, entra = Im >= Imin && I0 + .006 * c.L <= Imax && !tocca && c.D <= inc.Dmax, giriOk = Math.abs(n2 / inc.n2 - 1) <= D.tolleranzaGiri;
   const o = { L, Ie, I0, Im, al, v, Cg, CL, Pb, Pd, Pa, Pc, nz, serve: Math.ceil(nz - 1e-9), i: c.D / c.d, n2, t, fr, T0r, cent, fMin, fMax, entra, tocca, giriOk, F: 1000 * Pc / v, Fu: 1000 * inc.kW / v };
-  o.costo = costoPuleggia(c.d, c.z) + costoPuleggia(c.D, c.z) + c.z * costoCinghia(c.L); o.peso = +(pesoPuleggia(c.d, c.z) + pesoPuleggia(c.D, c.z) + c.z * c.L / 1000 * D.massaMetro).toFixed(2); o.ok = entra && giriOk && c.z >= nz * .985;
+  o.costo = costoPuleggia(c.d, c.z) + costoPuleggia(c.D, c.z) + c.z * costoCinghia(c.L); o.peso = +(pesoPuleggia(c.d, c.z) + pesoPuleggia(c.D, c.z) + c.z * c.L / 1000 * D.massaMetro).toFixed(2); o.sovraC = c.z < nz * .985; o.ok = entra && giriOk && c.z >= nz * .985;
   if (T0 != null) { const u = (T0 - cent) / (T0r - cent); o.T0 = T0; o.aderenza = u; o.slitta = u < .9; o.tiro = 2 * T0 * c.z * Math.sin(al * Math.PI / 360); const tir = T0 / T0r; o.vitaCinghia = leva ? 260 : 2 * D.ore * (c.z / nz / .985) ** 7 / 2 * 1.02 * (tir > 1.75 ? 1.75 / tir : 1); o.vitaCusc = 2.2 * D.ore * Math.min(1, (1.7 / tir) ** 3) * (tir > 1.75 ? .44 : 1); o.sovra = c.z < nz * .985; o.troppa = tir > 1.75; o.strappo = leva; }
   return o;
 }
