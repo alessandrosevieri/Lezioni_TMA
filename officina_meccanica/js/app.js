@@ -7,6 +7,7 @@ import { PASSI, controlla, num } from './blocco.js';
 import { nuove, sbaglio, persi, indice, elenco, regole, esitoVerifica, REGOLE } from './penalita.js';
 import { S as Su, suono, sveglia } from './suono.js';
 import { decodifica, confronta, linkSfida, pulisci } from './sfida.js';
+import { riprendibile } from './comune.js';
 
 const $ = s => document.querySelector(s), C = D.gru, GR = 180 / Math.PI, Q = new URLSearchParams(location.search);
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
@@ -99,7 +100,7 @@ function disegna() {
   const f = $('#fascia'), r = []; if (sfida) r.push(`Da battere: ${esc(sfida.nome)}, indice ${sfida.ind} (${num(sfida.kg)} kg, ${num(sfida.eur)} €)`); if (S.vincolo) r.push(S.vincolo.testo); f.hidden = !r.length; f.textContent = r.join(' · ');
   disegnaCorpo(); segni(); sc.sporca();
 }
-function vai(id) { if (col && !col.esito && col.t > 0 && id !== 'collauda') { avvisa('Prima scarica la gru o finisci la prova.'); return; } if (id !== 'collauda') col = null; film = null; S.scheda = id; if (id === 'calcola' && S.liv === 'guidato') { const q = PASSI.findIndex(p => !fatto(p.id)); if (q >= 0) S.passo = q; } primo = null; nastro = null; sc.tendiNastro(); sc.forze(); $('#bForze').setAttribute('aria-pressed', false); sc.gru.sforzi = false; sc.monta(S.cfg); sc.motore.pallino.visible = false; if (id === 'misura') strumento = 'm1' in S.mis && S.liv !== 'osservazione' ? 'metro' : null; sc.vista(id === 'monta' || id === 'misura' ? 'lato' : 'insieme'); salva(); disegna(); $('#corpo').scrollTop = 0; }
+function vai(id) { if (col && !col.esito && col.t > 0 && id !== 'collauda') { avvisa('Prima scarica la gru o finisci la prova.'); return; } if (id !== 'collauda') col = null; if (S.inCorso && S.prev && !col) { S.prev = null; S.inCorso = 0; if (S.aCaso) { S.pen.caso--; S.aCaso = 0; } } film = null; S.scheda = id; if (id === 'calcola' && S.liv === 'guidato') { const q = PASSI.findIndex(p => !fatto(p.id)); if (q >= 0) S.passo = q; } primo = null; nastro = null; sc.tendiNastro(); sc.forze(); $('#bForze').setAttribute('aria-pressed', false); sc.gru.sforzi = false; sc.monta(S.cfg); sc.motore.pallino.visible = false; if (id === 'misura') strumento = 'm1' in S.mis && S.liv !== 'osservazione' ? 'metro' : null; sc.vista(id === 'monta' || id === 'misura' ? 'lato' : 'insieme'); salva(); disegna(); $('#corpo').scrollTop = 0; }
 const passo = (campo, nome, nota, val) => { const l = LISTE[campo](), i = l.indexOf(S.cfg[campo]); return `<div class="riga"><div><b>${nome}</b><small>${nota}</small></div><div class="passo"><button data-meno="${campo}" aria-label="${nome}: meno" ${i <= 0 ? 'disabled' : ''}>−</button><output data-val="${campo}">${val}</output><button data-piu="${campo}" aria-label="${nome}: più" ${i >= l.length - 1 ? 'disabled' : ''}>+</button></div></div>`; };
 const scritto = { foro: () => num(S.cfg.foro * 1000) + ' mm', sfilo: () => num(S.cfg.sfilo * 1000) + ' mm', gambe: () => num(S.cfg.gambe * 1000) + ' mm', dischi: () => S.cfg.dischi + ' × 20 kg' };
 function aggiornaValori() { for (const o of document.querySelectorAll('[data-val]')) o.textContent = scritto[o.dataset.val](); }
@@ -192,7 +193,7 @@ function scegliDato(k) {
 const mancanti = () => S.liv === 'osservazione' ? 0 : PASSI.filter(p => !fatto(p.id)).length;
 function inizia(prev) {
   const v = F.verifica(inc, S.cfg); if (!v.montabile) { guida(); avvisa('Così non si monta. ' + $('#avviso').textContent, 5000); return; }
-  if (mancanti()) { if (S.ver) return; S.pen.caso++; } S.inCorso = 1; S.prev = prev; col = new F.Collaudo(inc, S.cfg); col.film = []; col.vero = 0; sc.monta(S.cfg); sc.posa(col); sc.vista('insieme'); disegna(); salva();
+  if (mancanti()) { if (S.ver) return; S.pen.caso++; S.aCaso = 1; } else S.aCaso = 0; S.inCorso = 1; S.prev = prev; col = new F.Collaudo(inc, S.cfg); col.film = []; col.vero = 0; sc.monta(S.cfg); sc.posa(col); sc.vista('insieme'); disegna(); salva();
 }
 function quadri() {
   if (!col || !$('#q1')) return; const P = col.lambda * col.n * col.P, cil = P > 1 ? F.pressione(F.forzaCilindro(P, S.cfg.sfilo, col.alfa).forza) : 0, a = Math.min(1, cil / 160) * 220 - 110, r = a / GR; const [A, B] = col.bilance();
@@ -296,6 +297,7 @@ function riprendiVerifica(v) {
   if (S.scheda === 'collauda') { S.scheda = 'monta'; S.prev = null; } if (S.scheda === 'rompi') S.scheda = 'indagine'; strumento = 'metro'; if (S.scheda !== 'inizio') preseEl.foro.dataset.mossa = 1; prepara(); avvisa('Verifica ripresa da dove eri rimasto.');
 }
 function avvia() {
+  addEventListener('pagehide', () => S && salva()); document.addEventListener('visibilitychange', () => { if (document.hidden && S) { tenuti = {}; salva(); } });
   try { sc = new Scena($('#tela'), $('#segni')); } catch (e) { $('#caricamento').textContent = 'Questo dispositivo non riesce ad aprire la grafica 3D. Prova con un browser aggiornato.'; console.warn(e); return; }
   suono.attivo = memo.leggi('suono', true); creaPrese(); document.addEventListener('click', clic);
   const giu = e => { const b = e.target.closest('[data-tieni]'); if (b && !b.disabled) { e.preventDefault(); tieni(b.dataset.tieni, true); } }; document.addEventListener('pointerdown', giu); for (const ev of ['pointerup', 'pointercancel', 'blur']) addEventListener(ev, () => { tenuti = {}; }); document.addEventListener('contextmenu', e => { if (e.target.closest('[data-tieni],.presa')) e.preventDefault(); });
@@ -305,10 +307,9 @@ function avvia() {
   $('#bForze').onclick = () => { const b = $('#bForze'), on = b.getAttribute('aria-pressed') !== 'true'; b.setAttribute('aria-pressed', on); sc.gru.sforzi = on; if (film) mostraFilm(); else { sc.gru.colora(col ? col.sigma / D.acciaio.ReL : 0); sc.forze(on ? forzeStatiche(sc, inc, S.cfg, col || { lambda: 1, n: 1 }) : []); if (on && !col) { sc.gru.colora(F.verifica(inc, S.cfg).sigma / D.acciaio.ReL); if (S.liv === 'libero') { sc.forze(); sc.gru.colora(0); b.setAttribute('aria-pressed', false); avvisa('Nel calcolo libero le forze si vedono solo dopo il collaudo.'); } } } };
   $('#bAiuto').onclick = aiuto; $('#ora').onclick = () => { const q = $('#ora').dataset.sel.split('|')[0], e = q && document.querySelector(q); if (e?.matches('[role=tab]')) e.click(); else e?.scrollIntoView({ block: 'center', behavior: 'smooth' }); }; $('#bMenu').onclick = menu; $('#bChiudi').onclick = () => $('#foglio').close();
   const sf = Q.get('sfida') && decodifica(Q.get('sfida')), n = parseInt(Q.get('incarico')), liv = LIVELLI[Q.get('livello')] ? Q.get('livello') : null, rip = memo.leggi('ripresa', null);
-  if (sf) { sfida = sf; nuovo(sf.n, sf.liv); } else if (Q.get('sfida')) { nuovo(1, 'osservazione'); avvisa('Il link della sfida è incompleto. Fattelo rimandare.', 6000); }
-  else if (n > 0 && n < 100000) { docente = true; const tk = String(Q.get('verifica') || '').replace(/\W/g, '').slice(0, 12), chi = tk && [tk, n, liv || 'guidato'].join('.'), sal = chi && memo.leggi('ver.' + chi, null); if (sal?.n === n) riprendiVerifica(sal); else nuovo(n, liv || 'guidato', { ver: chi || null, provMax: Math.min(9, Math.max(1, parseInt(Q.get('prove')) || D.collaudiMax)) }); }
-  else if (rip && rip.n && !rip.sfida && !rip.docente && rip.scheda !== 'inizio' && rip.scheda !== 'capisci') { S = rip; delete S.sfida; delete S.docente; if (S.scheda === 'collauda') { S.scheda = 'monta'; S.prev = null; } strumento = 'metro'; preseEl.foro.dataset.mossa = 1; prepara(); avvisa('Riprendi da dove eri rimasto.'); }
-  else nuovo(rip?.n && rip.scheda === 'capisci' ? 1 + Math.floor(Math.random() * 9999) : 1, memo.leggi('livello', 'osservazione'));
+  if (riprendibile(rip, sf, n, liv, Q.get('verifica'))) { S = rip; sfida = sf || null; docente = !sf && n > 0; delete S.sfida; delete S.docente; S.inCorso = 0; S.extra = 0; S.prev = null; if (S.scheda === 'collauda') S.scheda = 'monta'; strumento = 'metro'; preseEl.foro.dataset.mossa = 1; prepara(); avvisa('Riprendi da dove eri rimasto.'); }
+  else if (sf) { sfida = sf; nuovo(sf.n, sf.liv); } else if (Q.get('sfida')) { nuovo(1, 'osservazione'); avvisa('Il link della sfida è incompleto. Fattelo rimandare.', 6000); }
+  else if (n > 0 && n < 100000) { docente = true; const tk = String(Q.get('verifica') || '').replace(/\W/g, '').slice(0, 12), chi = tk && [tk, n, liv || 'guidato'].join('.'), sal = chi && memo.leggi('ver.' + chi, null); if (sal?.n === n) riprendiVerifica(sal); else nuovo(n, liv || 'guidato', { ver: chi || null, provMax: Math.min(9, Math.max(1, parseInt(Q.get('prove')) || D.collaudiMax)) }); } else nuovo(rip?.n && rip.scheda === 'capisci' ? 1 + Math.floor(Math.random() * 9999) : 1, memo.leggi('livello', 'osservazione'));
   $('#caricamento').remove(); requestAnimationFrame(ciclo);
   if (Q.has('collaudo')) window.officina = { get S() { return S; }, get inc() { return inc; }, get col() { return col; }, get film() { return film; }, sc, F, set veloce(v) { veloce = v; }, mostraFilm };
 }
