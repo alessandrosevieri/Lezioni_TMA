@@ -59,6 +59,19 @@ export const CLIENTI = [
   { veicolo: 'furgone',     testo: 'Il furgone perde olio e la frizione è bruciata.' }
 ];
 
+// Scopo dell'esercitazione: riga breve all'inizio, scheda completa a richiesta e nell'area docente.
+export const SCOPO = {
+  breve: 'Scopo: usare baricentro, momenti e flessione per sollevare un carico in sicurezza.',
+  saprai: [
+    'trovare il baricentro di un carico da due pesate;',
+    'confrontare il momento che ribalta con quello che tiene giù;',
+    'calcolare il momento flettente e scegliere la sezione che resiste;',
+    'usare un margine di sicurezza senza sprecare peso e denaro.'
+  ],
+  argomenti: 'Statica (baricentro, momenti, equilibrio) e sollecitazioni semplici (flessione).',
+  prima: 'Forza peso, momento di una forza, σ = M_f / W_f. Per il calcolo libero anche il coseno.'
+};
+
 // Testi brevi mostrati durante la missione.
 export const TESTI = {
   titolo: 'La gru da officina',
@@ -67,9 +80,9 @@ export const TESTI = {
   adesso: {
     trascina: 'Trascina il gancio arancione dove, secondo te, il motore resterebbe in piano.',
     prevedi: 'Se ti convince, premi «È la mia previsione».',
-    bilance: 'Premi «Leggi le bilance»: da che parte pesa di più?',
+    bilance: 'Che massa ha il motore? Premi «Leggi le bilance».',
     vaiMonta: 'Apri Monta e prepara la gru.',
-    gancio: 'Sposta il gancio verso la parte più pesante.',
+    gancio: 'Confronta le due bilance e sposta il gancio verso la parte più pesante.',
     gancioX: 'Sposta il gancio sul foro più vicino a x = ',
     allunga: 'Il gancio non arriva sul motore: allunga il braccio.',
     accorcia: 'La gamba tocca il cavalletto: accorcia le gambe o allunga il braccio.',

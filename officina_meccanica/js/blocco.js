@@ -7,7 +7,7 @@ export const leggi = s => { s = String(s).trim().replace(/\s/g, '').replace(',',
 export const num = (x, d = 0) => (+x).toLocaleString('it-IT', { minimumFractionDigits: d, maximumFractionDigits: d, useGrouping: Math.abs(x) >= 10000 });
 
 export const PASSI = [
-  { id: 'P', nome: 'Peso del motore', serve: 'Quanta forza tira sul gancio?', un: ['N', 'daN'], sim: 'P',
+  { id: 'P', nome: 'Peso del motore', serve: 'Non è scritto: si ricava dalle due bilance.', un: ['N', 'daN'], sim: 'P',
     formule: [{ t: 'P = (m₁ + m₂) · g', ok: 1 }, { t: 'P = m₁ · g', no: 'Una sola bilancia sente solo una parte del motore.' }, { t: 'P = (m₁ + m₂) / g', no: 'Il peso è massa per accelerazione di gravità, non diviso.' }],
     slot: [['m₁', 'm1', 'Qui serve la lettura di una bilancia.'], ['m₂', 'm2', 'Qui serve la lettura dell’altra bilancia.']],
     val: (i) => i.massa * g, alt: i => [[i.massa, 'Questa è la massa in kg: per avere una forza manca g.'], [i.m1 * g, 'Hai usato una sola bilancia.'], [i.m2 * g, 'Hai usato una sola bilancia.']] },

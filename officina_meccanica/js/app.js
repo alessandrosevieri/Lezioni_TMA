@@ -1,5 +1,5 @@
 // Interfaccia della missione: collega fisica, scena, calcolo e sfida.
-import { DATI as D, CLIENTI, TESTI, SCHEDE } from './missioni/gru-dati.js';
+import { DATI as D, CLIENTI, TESTI, SCHEDE, SCOPO } from './missioni/gru-dati.js';
 import * as F from './fisica/gru.js';
 import { Scena, forzeStatiche } from './grafica/scena.js';
 import { PASSI, controlla, num } from './blocco.js';
@@ -22,7 +22,7 @@ const salva = () => memo.scrivi('ripresa', { ...S, sfida, docente });
 const dito = () => matchMedia('(pointer:coarse)').matches;
 
 function avvisa(t, ms = 3600) { const a = $('#avviso'); a.textContent = t; a.classList.add('su'); clearTimeout(avT); avT = setTimeout(() => a.classList.remove('su'), ms); }
-function foglio(h) { $('#foglioC').innerHTML = h; $('#foglio').showModal(); }
+function foglio(h) { const f = $('#foglio'); $('#foglioC').innerHTML = h; if (!f.open) f.showModal(); f.scrollTop = 0; }
 
 // ---------- Misure ---------------------------------------------------------
 const chiave = (a, b) => [a, b].sort().join('-');
@@ -39,7 +39,7 @@ const valido = k => k in S.mis && S.mis[k] === attuale(k);
 // un calcolo vale finché non cambi le cose da cui dipende
 const firma = id => ['P', 'x'].includes(id) ? '' : id === 'Mg' ? S.cfg.gambe + '' : ['Mf', 'Wf'].includes(id) ? S.cfg.sfilo + '' : [S.cfg.sfilo, S.cfg.gambe, S.cfg.foro].join();
 const fatto = id => S.calc[id]?.ok && S.calc[id].firma === firma(id);
-const gettoni = (tag, conCalc) => Object.keys(S.mis).map(k => `<${tag} class="get ${valido(k) ? '' : 'vecchia'}" data-dato="${k}"><i>${nomeDi(k)}</i> ${num(S.mis[k])} ${unitaDi(k)}</${tag}>`).join('') + (conCalc ? PASSI.filter(p => fatto(p.id)).map(p => `<${tag} class="get" data-dato="${p.id}"><i>${p.sim}</i> ${S.calc[p.id].txt}</${tag}>`).join('') : '');
+const gettoni = (tag, conCalc) => Object.keys(S.mis).map(k => `<${tag} class="get ${valido(k) ? '' : 'vecchia'}" data-dato="${k}"><i>${nomeDi(k)}</i> ${num(S.mis[k])} ${unitaDi(k)}</${tag}>`).join('') + (S.liv === 'osservazione' && 'm1' in S.mis ? `<span class="get"><i>motore</i> ${inc.massa} kg</span>` : '') + (conCalc ? PASSI.filter(p => fatto(p.id)).map(p => `<${tag} class="get" data-dato="${p.id}"><i>${p.sim}</i> ${S.calc[p.id].txt}</${tag}>`).join('') : '');
 
 // ---------- Prese arancioni e punti ---------------------------------------
 const LISTE = { foro: () => F.fori(inc), sfilo: () => C.sfili, gambe: () => C.gambe, dischi: () => Array.from({ length: C.dischiMax + 1 }, (_, i) => i) };
@@ -135,13 +135,13 @@ function adesso() {
   o.dataset.sel = r[1].join('|'); const h = `<b>Adesso</b>${esc(r[0])}`; if (o.innerHTML !== h) o.innerHTML = h; for (const q of r[1]) document.querySelectorAll(q).forEach(e => { if (!e.disabled) e.classList.add('lampeggia'); });
 }
 const CORPI = {
-  inizio() { return `<p class="dice">${CLIENTI[inc.cliente].testo}<br><b>${TESTI.obiettivo}</b></p><button class="primario" data-az="prevedo" ${preseEl.foro?.dataset.mossa ? '' : 'disabled'}>${preseEl.foro?.dataset.mossa ? 'È la mia previsione' : 'Prima sposta il gancio'}</button>`; },
+  inizio() { return `<p class="dice">${CLIENTI[inc.cliente].testo}<br><b>${TESTI.obiettivo}</b></p><button class="scopo" data-az="scopo">${SCOPO.breve} <u>Leggi</u></button><button class="primario" data-az="prevedo" ${preseEl.foro?.dataset.mossa ? '' : 'disabled'}>${preseEl.foro?.dataset.mossa ? 'È la mia previsione' : 'Prima sposta il gancio'}</button>`; },
   misura() {
     const lib = S.liv === 'libero';
     return `<div class="strumenti"><button data-str="metro" aria-pressed="${strumento === 'metro'}">Metro</button><button data-str="bilance">Leggi le bilance</button><button data-str="targa">Targhetta gru</button>${lib ? '<button data-str="livella">Goniometro</button>' : ''}</div>
     ${strumento === 'metro' ? `<p class="tenue" style="margin:9px 0 0">Tocca due punti nella scena, oppure qui:</p><div class="lettere">${[...'CKHWGZAB'].map(l => `<button data-lett="${l}" class="${primo === l ? 'presa1' : ''}" aria-label="punto ${l}">${l}</button>`).join('')}</div>` : ''}
     <div class="taccuino"><h2>Taccuino</h2><div class="gett">${gettoni('span') || '<span class="tenue">Ancora vuoto.</span>'}</div>${Object.keys(S.mis).some(k => !valido(k)) ? '<p class="tenue" style="margin-top:8px">Le misure barrate vanno rifatte: hai spostato qualcosa.</p>' : ''}</div>
-    <button class="secondario" data-az="legenda">Che cosa sono i punti?</button>`;
+    <button class="secondario" data-az="dati">Dati dell’incarico</button><button class="secondario" data-az="legenda">Che cosa sono i punti?</button>`;
   },
   monta() {
     const v = F.verifica(inc, S.cfg), b = F.braccioDi(S.cfg.braccio);
@@ -168,11 +168,11 @@ function calcoloGuidato() {
   if (fok) { h += `<div class="posti">${p.slot.map(([s]) => `<button class="posto ${posti[s] ? 'bene' : ''} ${S.posto === s ? 'scelto' : ''}" data-posto="${s}">${s}<b>${posti[s] ? datoTxt(posti[s]) : 'scegli'}</b></button>`).join('')}</div>`;
     if (!pronti) h += `<div class="tit">Tocca il dato giusto nel taccuino</div><div class="gett">${gettoni('button', true) || '<span class="tenue">Taccuino vuoto: vai a misurare.</span>'}</div><button class="secondario" data-scheda="misura">Mi manca una misura</button>`;
     else h += inserisci(p); }
-  if (st.msg) h += `<div class="resp" role="alert">${st.msg}</div>`; return h;
+  if (st.msg) h += `<div class="resp" role="alert">${st.msg}</div>`; return h + '<button class="secondario" data-az="dati">Dati dell’incarico</button>';
 }
 const datoTxt = k => k in S.mis ? `${num(S.mis[k])} ${unitaDi(k)}` : S.calc[k]?.txt || '';
 const inserisci = p => `<form class="conto" data-conto="${p.id}"><label for="i_${p.id}">${p.sim} =</label><input id="i_${p.id}" inputmode="decimal" autocomplete="off" value="${esc(S.calc[p.id]?.scr || '')}">${p.un.length > 1 ? `<select aria-label="unità" id="u_${p.id}">${p.un.map(u => `<option ${S.calc[p.id]?.u === u ? 'selected' : ''}>${u}</option>`).join('')}</select>` : `<span id="u_${p.id}">${p.un[0]}</span>`}<button>OK</button></form>`;
-function calcoloLibero() { return `<p class="tenue">g = 9,81 m/s² · R_m = 360 N/mm² · g_R = 3 · K ≥ 1,5</p><div class="gett">${gettoni('span')}</div>` + PASSI.map(p => `<div class="libero"><div><b>${p.nome}</b> <span class="tenue">${p.serve}</span></div>${fatto(p.id) ? `<div class="fatto">${p.sim} = ${S.calc[p.id].txt}</div>${dopo(p)}` : inserisci(p) + (S.calc[p.id]?.msg ? `<div class="resp" role="alert">${S.calc[p.id].msg}</div>` : '')}</div>`).join('') + '<button class="primario" data-scheda="collauda">Vai al collaudo</button>'; }
+function calcoloLibero() { return `<p class="tenue">g = 9,81 m/s² · R_m = 360 N/mm² · g_R = 3 · K ≥ 1,5</p><button class="secondario" data-az="dati" style="margin:0 0 10px">Dati dell’incarico</button><div class="gett">${gettoni('span')}</div>` + PASSI.map(p => `<div class="libero"><div><b>${p.nome}</b> <span class="tenue">${p.serve}</span></div>${fatto(p.id) ? `<div class="fatto">${p.sim} = ${S.calc[p.id].txt}</div>${dopo(p)}` : inserisci(p) + (S.calc[p.id]?.msg ? `<div class="resp" role="alert">${S.calc[p.id].msg}</div>` : '')}</div>`).join('') + '<button class="primario" data-scheda="collauda">Vai al collaudo</button>'; }
 const dopo = p => ({ x: '<p class="tenue">Scegli il foro più vicino a questa distanza.</p>', mz: '<p class="tenue">Un disco pesa 20 kg: arrotonda per eccesso.</p>', Wf: '<p class="tenue">Scegli il tubo con un W uguale o maggiore.</p>' }[p.id] ? { x: '<p class="tenue">Scegli il foro più vicino a questa distanza.</p>', mz: '<p class="tenue">Un disco pesa 20 kg: arrotonda per eccesso.</p>', Wf: '<p class="tenue">Scegli il tubo con un W uguale o maggiore (1 cm³ = 1000 mm³).</p>' }[p.id] + '<button class="secondario" data-scheda="monta">Vai a montare</button>' : '');
 function conto(id, testo, u) {
   const p = PASSI.find(x => x.id === id), st = S.calc[id] ||= {}, r = controlla(p, inc, S.cfg, testo, u, S.liv === 'libero'); st.scr = testo; st.u = u;
@@ -253,10 +253,17 @@ function apriSfida() {
 }
 function menu() {
   const reg = memo.leggi('registro', []);
-  foglio(`<h2>Officina</h2><button class="secondario" data-az="altro" ${docente ? 'disabled' : ''}>Nuovo incarico</button><button class="secondario" data-az="daccapo">Ricomincia questo incarico</button><button class="secondario" data-az="schede">Schede tecniche</button>${docente ? '' : `<h3>Livello dei calcoli</h3><select class="campo" id="mLiv">${Object.entries(LIVELLI).map(([k, t]) => `<option value="${k}" ${S.liv === k ? 'selected' : ''}>${t}</option>`).join('')}</select>`}<label class="riga"><span>Suoni</span><input type="checkbox" id="mSuono" style="width:26px;height:26px" ${suono.attivo ? 'checked' : ''}></label><h3>Registro dei lavori</h3>${reg.length ? `<table>${reg.slice(0, 6).map(r => `<tr><td>N. ${r.n}, ${CLIENTI[r.v].veicolo}</td><td class="n">${num(r.kg, 1)} kg · ${r.eur} €</td><td class="n">${r.ind}</td></tr>`).join('')}</table>` : '<p class="tenue">Ancora nessun lavoro finito.</p>'}`);
+  foglio(`<h2>Officina</h2><button class="secondario" data-az="altro" ${docente ? 'disabled' : ''}>Nuovo incarico</button><button class="secondario" data-az="daccapo">Ricomincia questo incarico</button><button class="secondario" data-az="dati">Dati dell’incarico</button><button class="secondario" data-az="scopo">Scopo dell’esercitazione</button><button class="secondario" data-az="schede">Schede tecniche</button>${docente ? '' : `<h3>Livello dei calcoli</h3><select class="campo" id="mLiv">${Object.entries(LIVELLI).map(([k, t]) => `<option value="${k}" ${S.liv === k ? 'selected' : ''}>${t}</option>`).join('')}</select>`}<label class="riga"><span>Suoni</span><input type="checkbox" id="mSuono" style="width:26px;height:26px" ${suono.attivo ? 'checked' : ''}></label><h3>Registro dei lavori</h3>${reg.length ? `<table>${reg.slice(0, 6).map(r => `<tr><td>N. ${r.n}, ${CLIENTI[r.v].veicolo}</td><td class="n">${num(r.kg, 1)} kg · ${r.eur} €</td><td class="n">${r.ind}</td></tr>`).join('')}</table>` : '<p class="tenue">Ancora nessun lavoro finito.</p>'}`);
   if ($('#mLiv')) $('#mLiv').onchange = e => { memo.scrivi('livello', e.target.value); $('#foglio').close(); sfida = null; delete preseEl.foro.dataset.mossa; nuovo(S.n, e.target.value); }; $('#mSuono').onchange = e => { suono.attivo = e.target.checked; memo.scrivi('suono', suono.attivo); };
 }
-const azioni = {
+function dati() {
+  const r = (a, b) => `<tr><td>${a}</td><td class="n">${b}</td></tr>`, T = (k, t) => k in S.mis ? num(S.mis[k]) + ' ' + unitaDi(k) : `<span class="tenue">${t}</span>`, lib = S.liv === 'libero', due = 'm1' in S.mis;
+  foglio(`<h2>Dati dell’incarico</h2><h3>Li conosci già</h3><table>${r('Accelerazione di gravità g', '9,81 m/s²')}${r('Massa della gru, senza zavorra', C.massa + ' kg')}${r('Un disco di zavorra', C.massaDisco + ' kg')}${r('Acciaio S235: rottura R_m', D.acciaio.Rm + ' N/mm²')}${r('Acciaio S235: snervamento R_eL', D.acciaio.ReL + ' N/mm²')}</table>
+  <h3>Li ricavi tu</h3><table>${r('Massa del motore: somma delle bilance', due ? (S.liv === 'osservazione' ? num(inc.massa) + ' kg' : `${inc.m1} + ${inc.m2} kg`) : '<span class="tenue">leggi le bilance</span>')}${r('Distanza fra gli appoggi A e B', T('A-B', 'metro'))}${lib ? r('Inclinazione del braccio', T('alfa', 'goniometro')) : ''}${r('Distanze sulla gru', '<span class="tenue">metro</span>')}</table>
+  <h3>Devi ottenere</h3><table>${r('Margine al ribaltamento K', '≥ ' + num(D.sicurezzaRibaltamento, 1))}${r('Grado di sicurezza del braccio g_R', '≥ ' + D.gradoSicurezza)}${r('Inclinazione del motore', '≤ ' + D.inclinazioneMax + '°')}</table>`);
+}
+const azioni = { dati,
+  scopo() { foglio(`<h2>Scopo dell’esercitazione</h2><p>Alla fine saprai:</p><ul>${SCOPO.saprai.map(x => `<li>${x}</li>`).join('')}</ul><h3>Argomenti</h3><p>${SCOPO.argomenti}</p><h3>Che cosa serve sapere prima</h3><p>${SCOPO.prima}</p>`); },
   prevedo() { S.previsto = S.cfg.foro; Su.bip(); S.mossi = {}; vai('misura'); }, avanti() { S.passo++; S.posto = null; disegnaCorpo(); $('#corpo').scrollTop = 0; },
   legenda() { foglio('<h2>Punti di misura</h2><p><b>C</b> colonna e perno del braccio<br><b>K</b> attacco del cilindro sul braccio<br><b>H</b> gancio<br><b>W</b> ruota anteriore: qui la gru ruota se si ribalta<br><b>G</b> baricentro della gru<br><b>Z</b> zavorra<br><b>A</b>, <b>B</b> appoggi del motore, con le bilance</p>'); },
   rivedi() { film.i = Math.max(0, film.q.length - (S.ultimo.esito === 'ribaltata' ? 260 : 200)); film.va = true; }, ripara() { S.rimedia = S.ultimo.esito === 'ok' ? null : S.ultimo.esito; col = null; S.prev = null; vai('monta'); }, aiuto,
@@ -267,7 +274,7 @@ const azioni = {
 function clic(e) {
   const b = e.target.closest('button'); if (!b || b.disabled) return; sveglia(); const d = b.dataset;
   if (d.az) azioni[d.az](); else if (d.scheda) vai(d.scheda); else if (d.vista) sc.vista(d.vista); else if (d.meno) { sposta1(d.meno, -1); } else if (d.piu) sposta1(d.piu, 1); else if (d.braccio) imposta('braccio', d.braccio); else if (d.lett) toccaPunto(d.lett);
-  else if (d.str) { if (d.str === 'metro') { strumento = strumento === 'metro' ? null : 'metro'; primo = null; } else if (d.str === 'bilance') { annota('m1'); annota('m2'); if (S.liv !== 'osservazione') strumento = 'metro'; avvisa('Lette: m₁ è la bilancia in A, m₂ quella in B.'); } else if (d.str === 'targa') { annota('mg'); annota('Rm'); annota('gR'); avvisa('Massa della gru e dati dell’acciaio sono sul taccuino.'); } else { annota('alfa'); avvisa(`Il braccio è inclinato di ${S.mis.alfa}° sull’orizzontale.`); } disegnaCorpo(); segni(); }
+  else if (d.str) { if (d.str === 'metro') { strumento = strumento === 'metro' ? null : 'metro'; primo = null; } else if (d.str === 'bilance') { annota('m1'); annota('m2'); if (S.liv !== 'osservazione') strumento = 'metro'; avvisa(S.liv === 'osservazione' ? `Massa del motore: ${inc.m1} + ${inc.m2} = ${inc.massa} kg.` : 'm₁ è la bilancia in A, m₂ quella in B. Insieme danno la massa del motore.', 5000); } else if (d.str === 'targa') { annota('mg'); annota('Rm'); annota('gR'); avvisa('Massa della gru e dati dell’acciaio sono sul taccuino.'); } else { annota('alfa'); avvisa(`Il braccio è inclinato di ${S.mis.alfa}° sull’orizzontale.`); } disegnaCorpo(); segni(); }
   else if (d.passo) { S.passo = +d.passo; S.posto = null; disegnaCorpo(); } else if (d.form) { const p = PASSI[S.passo], st = S.calc[p.id] ||= {}; st.f = +d.form; st.msg = ''; p.formule[st.f].ok ? Su.bip() : Su.no(); salva(); disegnaCorpo(); } else if (d.posto) { const st = S.calc[PASSI[S.passo].id]; if (st.posti) delete st.posti[d.posto]; S.posto = d.posto; disegnaCorpo(); } else if (d.dato) scegliDato(d.dato); else if (d.prev) inizia(d.prev);
 }
 function tieni(k, v) { if (v) sveglia(); if (tenuti[k] !== v) { tenuti[k] = v; if (v) pompaT = .5; } }
