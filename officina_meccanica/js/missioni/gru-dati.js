@@ -53,16 +53,53 @@ export const DATI = {
 
 // Clienti possibili: il testo dell'incarico (massimo 25 parole).
 export const CLIENTI = [
-  { veicolo: 'furgone',    testo: 'Un cliente dice che il furgone consuma olio e fuma. Bisogna estrarre motore e cambio, tutti insieme, e portarli fuori dal vano.' },
-  { veicolo: 'fuoristrada', testo: 'Il fuoristrada batte in testa e perde colpi. Il motore va revisionato: estrailo con il cambio, senza danneggiare il vano.' },
-  { veicolo: 'pick-up',    testo: 'Un pick-up da cantiere ha una biella rumorosa. Il cliente lo rivuole venerdì: motore e cambio devono uscire oggi.' },
-  { veicolo: 'furgone',    testo: 'Il furgone del corriere ha la frizione bruciata e perde olio. Per lavorarci, motore e cambio vanno estratti.' }
+  { veicolo: 'furgone',     testo: 'Il furgone consuma olio e fuma: il motore va smontato.' },
+  { veicolo: 'fuoristrada', testo: 'Il fuoristrada batte in testa: il motore va revisionato.' },
+  { veicolo: 'pick-up',     testo: 'Il pick-up ha una biella rumorosa: il motore va aperto.' },
+  { veicolo: 'furgone',     testo: 'Il furgone perde olio e la frizione è bruciata.' }
 ];
 
 // Testi brevi mostrati durante la missione.
 export const TESTI = {
   titolo: 'La gru da officina',
-  inizio: 'Trascina il gancio arancione lungo il bilancino: dove lo metteresti per tenere il motore in piano?',
+  obiettivo: 'Tiralo fuori con la gru: in piano, senza ribaltarla e senza piegare il braccio.',
+  // La riga «Adesso»: dice sempre il prossimo passo.
+  adesso: {
+    trascina: 'Trascina il gancio arancione dove, secondo te, il motore resterebbe in piano.',
+    prevedi: 'Se ti convince, premi «È la mia previsione».',
+    bilance: 'Premi «Leggi le bilance»: da che parte pesa di più?',
+    vaiMonta: 'Apri Monta e prepara la gru.',
+    gancio: 'Sposta il gancio verso la parte più pesante.',
+    gancioX: 'Sposta il gancio sul foro più vicino a x = ',
+    allunga: 'Il gancio non arriva sul motore: allunga il braccio.',
+    accorcia: 'La gamba tocca il cavalletto: accorcia le gambe o allunga il braccio.',
+    zavorra: 'Aggiungi zavorra dietro: impedisce alla gru di ribaltarsi.',
+    tubo: 'Scegli il tubo del braccio. Un W più grande resiste di più, ma guarda peso e costo.',
+    dischi: 'Metti abbastanza dischi: ti servono almeno {n} kg.',
+    tuboW: 'Scegli un tubo con W di almeno {n} cm³.',
+    vaiCollauda: 'La gru è pronta. Apri Collauda.',
+    vaiCalcola: 'Apri Calcola: tocca al conto «{n}».',
+    formula: 'Scegli la formula giusta.',
+    dato: 'Tocca nel taccuino il dato che corrisponde a ',
+    manca: 'Ti manca una misura. Apri Misura: ',
+    misura: 'Con il metro tocca i punti ',
+    targa: 'Premi «Targhetta gru» per leggere la massa e l’acciaio.',
+    conto: 'Fai il conto con la calcolatrice, scrivi il risultato e scegli l’unità.',
+    avanti: 'Conto giusto. Premi «Prossimo conto».',
+    libMisura: 'Raccogli le misure che ti servono, poi apri Calcola.',
+    libCalcola: 'Completa i conti. Se cambi la gru, alcuni vanno rifatti.',
+    libMonta: 'Monta la gru secondo i tuoi conti, poi apri Collauda.',
+    scommetti: 'Prima di provare, scegli che cosa succederà.',
+    pompa: 'Tieni premuto Pompa finché il motore è in alto. Se qualcosa va storto, Scarica.',
+    sposta: 'Tieni premuto Sposta: porta il motore fuori dal vano.'
+  },
+  // Dopo una prova non riuscita: che cosa si può cambiare.
+  rimedi: {
+    ribaltata: 'Puoi aggiungere zavorra, allungare le gambe o accorciare il braccio.',
+    piegato: 'Puoi scegliere un tubo con W maggiore o accorciare il braccio.',
+    inclinato: 'Sposta il gancio verso il baricentro, il punto verde acqua.',
+    margine: 'Guarda la riga rossa: quel margine va aumentato.'
+  },
   esiti: {
     ok:        { t: 'Lavoro fatto', d: 'Il motore è uscito in piano, con i margini richiesti.' },
     margine:   { t: 'È uscito, ma il capofficina ferma tutto', d: 'La gru ha retto per poco. Con i margini sotto il minimo non si lavora.' },

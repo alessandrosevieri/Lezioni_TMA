@@ -45,7 +45,7 @@ const gettoni = (tag, conCalc) => Object.keys(S.mis).map(k => `<${tag} class="ge
 const LISTE = { foro: () => F.fori(inc), sfilo: () => C.sfili, gambe: () => C.gambe, dischi: () => Array.from({ length: C.dischiMax + 1 }, (_, i) => i) };
 function imposta(campo, v, muto) {
   if (campo === 'braccio') { if (S.cfg.braccio === v) return; S.cfg.braccio = v; } else { const l = LISTE[campo](), x = l.reduce((a, b) => Math.abs(b - v) < Math.abs(a - v) ? b : a); if (S.cfg[campo] === x) return; S.cfg[campo] = x; }
-  Su.scatto(); S.prev = null; sc.monta(S.cfg); salva(); if (!muto) disegnaCorpo(); else aggiornaValori(); segni(); guida();
+  (S.mossi ||= {})[campo] = 1; S.rimedia = null; Su.scatto(); S.prev = null; sc.monta(S.cfg); salva(); if (!muto) disegnaCorpo(); else { aggiornaValori(); adesso(); } segni(); guida();
 }
 const sposta1 = (campo, d) => { const l = LISTE[campo](), i = l.indexOf(S.cfg[campo]); imposta(campo, l[Math.max(0, Math.min(l.length - 1, i + d))]); };
 function guida() {
@@ -60,7 +60,7 @@ function creaPrese() {
     const b = document.createElement('button'); b.className = 'presa'; b.dataset.presa = id; b.innerHTML = `<span>${ic}</span><em></em>`; b.setAttribute('aria-label', nome + ': trascina o usa le frecce'); box.append(b); preseEl[id] = b;
     let da = null;
     b.addEventListener('pointerdown', e => { sveglia(); e.preventDefault(); b.focus({ preventScroll: true }); b.setPointerCapture(e.pointerId); da = { x: e.clientX, y: e.clientY, v: S.cfg[id], s: scalaPx() }; });
-    b.addEventListener('pointermove', e => { if (!da) return; if (Math.hypot(e.clientX - da.x, e.clientY - da.y) > 4) { b.dataset.mossa = 1; b.classList.remove('lampeggia'); } imposta(id, asse === 'x' ? da.v + (e.clientX - da.x) / da.s : Math.round(da.v + (da.y - e.clientY) / 16), true); });
+    b.addEventListener('pointermove', e => { if (!da) return; if (Math.hypot(e.clientX - da.x, e.clientY - da.y) > 4) { b.dataset.mossa = 1; } imposta(id, asse === 'x' ? da.v + (e.clientX - da.x) / da.s : Math.round(da.v + (da.y - e.clientY) / 16), true); });
     const su = () => { if (da) { da = null; disegnaCorpo(); segni(); } }; b.addEventListener('pointerup', su); b.addEventListener('pointercancel', su);
     b.addEventListener('keydown', e => { const d = { ArrowRight: 1, ArrowUp: 1, ArrowLeft: -1, ArrowDown: -1 }[e.key]; if (d) { e.preventDefault(); e.stopPropagation(); b.dataset.mossa = 1; sposta1(id, d); b.focus({ preventScroll: true }); } });
   }
@@ -78,8 +78,7 @@ function metti(el, p, vis = true) { el.hidden = !vis; if (!vis) return; const [x
 function segni() {
   if (!S) return; const o = sc.occhio, monta = S.scheda === 'monta' && !col && !film, ini = S.scheda === 'inizio', P = sc.punti(), g = S.cfg;
   metti(preseEl.foro, sc.gancioP.clone().set(o.x, o.y + .02, .02), monta || ini); metti(preseEl.sfilo, P.H.clone().add({ x: .09, y: .02, z: 0 }), monta); metti(preseEl.gambe, P.W.clone().add({ x: .02, y: .04, z: .02 }), monta); metti(preseEl.dischi, P.Z.clone().add({ x: 0, y: .12 + g.dischi * .055, z: 0 }), monta);
-  for (const [k, b] of Object.entries(preseEl)) { const v = k === 'dischi' ? `${g.dischi} dischi` : k === 'foro' && ini && !b.dataset.mossa ? 'Trascina il gancio' : `${num(g[k] * 1000)} mm`; const e = b.lastElementChild; if (e.textContent !== v) e.textContent = v; e.hidden = !(ini || document.activeElement === b); }
-  preseEl.foro.classList.toggle('lampeggia', ini && !preseEl.foro.dataset.mossa);
+  for (const [k, b] of Object.entries(preseEl)) { const v = k === 'dischi' ? `${g.dischi} dischi` : k === 'foro' && ini && !b.dataset.mossa ? 'Trascina il gancio' : `${num(g[k] * 1000)} mm`, nome = PRESE.find(q => q[0] === k)[3], testo = ini || document.activeElement === b ? v : nome; const e = b.lastElementChild; if (e.textContent !== testo) e.textContent = testo; }
   const m = S.scheda === 'misura' && strumento === 'metro' && !col && !film; for (const b of document.querySelectorAll('.punto')) { const l = b.dataset.punto; metti(b, P[l], m); b.classList.toggle('presa1', primo === l); }
   let h = ''; const et = (p, t, c = '') => { const [x, y] = sc.schermo(p); h += `<div class="eti ${c}" style="transform:translate(${x.toFixed(0)}px,${y.toFixed(0)}px) translate(-50%,-50%)">${t}</div>`; };
   if (nastro && m) et(sc.mezzo.clone().add({ x: 0, y: -.07, z: 0 }), num(nastro[2]) + ' mm');
@@ -98,15 +97,45 @@ function disegna() {
   const f = $('#fascia'), r = []; if (sfida) r.push(`Da battere: ${esc(sfida.nome)}, indice ${sfida.ind} (${num(sfida.kg)} kg, ${num(sfida.eur)} €)`); if (S.vincolo) r.push(S.vincolo.testo); f.hidden = !r.length; f.textContent = r.join(' · ');
   disegnaCorpo(); segni(); sc.sporca();
 }
-function vai(id) { if (col && !col.esito && col.t > 0 && id !== 'collauda') { avvisa('Prima scarica la gru o finisci la prova.'); return; } if (id !== 'collauda') col = null; film = null; S.scheda = id; primo = null; nastro = null; sc.tendiNastro(); sc.forze(); $('#bForze').setAttribute('aria-pressed', false); sc.gru.sforzi = false; sc.monta(S.cfg); sc.motore.pallino.visible = false; if (id === 'misura' && !strumento) strumento = 'metro'; sc.vista(id === 'monta' || id === 'misura' ? 'lato' : 'insieme'); salva(); disegna(); $('#corpo').scrollTop = 0; }
+function vai(id) { if (col && !col.esito && col.t > 0 && id !== 'collauda') { avvisa('Prima scarica la gru o finisci la prova.'); return; } if (id !== 'collauda') col = null; film = null; S.scheda = id; if (id === 'calcola' && S.liv === 'guidato') { const q = PASSI.findIndex(p => !fatto(p.id)); if (q >= 0) S.passo = q; } primo = null; nastro = null; sc.tendiNastro(); sc.forze(); $('#bForze').setAttribute('aria-pressed', false); sc.gru.sforzi = false; sc.monta(S.cfg); sc.motore.pallino.visible = false; if (id === 'misura') strumento = 'm1' in S.mis && S.liv !== 'osservazione' ? 'metro' : null; sc.vista(id === 'monta' || id === 'misura' ? 'lato' : 'insieme'); salva(); disegna(); $('#corpo').scrollTop = 0; }
 const passo = (campo, nome, nota, val) => { const l = LISTE[campo](), i = l.indexOf(S.cfg[campo]); return `<div class="riga"><div><b>${nome}</b><small>${nota}</small></div><div class="passo"><button data-meno="${campo}" aria-label="${nome}: meno" ${i <= 0 ? 'disabled' : ''}>−</button><output data-val="${campo}">${val}</output><button data-piu="${campo}" aria-label="${nome}: più" ${i >= l.length - 1 ? 'disabled' : ''}>+</button></div></div>`; };
 const scritto = { foro: () => num(S.cfg.foro * 1000) + ' mm', sfilo: () => num(S.cfg.sfilo * 1000) + ' mm', gambe: () => num(S.cfg.gambe * 1000) + ' mm', dischi: () => S.cfg.dischi + ' × 20 kg' };
 function aggiornaValori() { for (const o of document.querySelectorAll('[data-val]')) o.textContent = scritto[o.dataset.val](); }
 const sezione = b => { const k = .42; return `<svg viewBox="-20 -18 40 36" aria-hidden="true"><path fill-rule="evenodd" fill="#b9c0c4" d="M${-b.B * k / 2} ${-b.H * k / 2}h${b.B * k}v${b.H * k}h${-b.B * k}zM${-(b.B / 2 - b.s) * k} ${-(b.H / 2 - b.s) * k}v${(b.H - 2 * b.s) * k}h${(b.B - 2 * b.s) * k}v${-(b.H - 2 * b.s) * k}z"/></svg>`; };
 
-function disegnaCorpo() { const c = $('#corpo'), h = CORPI[S.scheda](); c.innerHTML = h; if (S.scheda === 'collauda') quadri(); }
+function disegnaCorpo() { const c = $('#corpo'), h = CORPI[S.scheda](); c.innerHTML = h; if (S.scheda === 'collauda') quadri(); adesso(); }
+// ---------- «Adesso»: il prossimo passo, sempre visibile, con il comando che lampeggia ----------
+function prossimo() {
+  const A = TESTI.adesso, c = S.cfg, v = F.verifica(inc, c), t = S.scheda, tab = x => `[role=tab][data-scheda=${x}]`, gui = S.liv === 'guidato', lib = S.liv === 'libero', vaiA = (x, testo) => [testo, [tab(x)]];
+  if (t === 'inizio') return preseEl.foro?.dataset.mossa ? [A.prevedi, ['[data-az=prevedo]']] : [A.trascina, ['[data-presa=foro]']];
+  if (t === 'capisci') return null;
+  if (t === 'collauda') return !S.prev && !col ? [A.scommetti, []] : col?.fase === 'sposta' ? [A.sposta, ['#bSposta']] : [A.pompa, ['#bPompa']];
+  if (S.rimedia && TESTI.rimedi[S.rimedia] && t === 'monta') return [TESTI.rimedi[S.rimedia].replace(', il punto verde acqua', ''), { ribaltata: ['dischi', 'gambe', 'sfilo'], piegato: ['sfilo'], inclinato: ['foro'] }[S.rimedia]?.map(x => `[data-presa=${x}]`) || []];
+  if (!('m1' in S.mis)) return t === 'misura' ? [A.bilance, ['[data-str=bilance]']] : vaiA('misura', A.manca + 'leggi le bilance.');
+  if (lib) return t === 'misura' ? [A.libMisura, []] : t === 'calcola' ? [A.libCalcola, []] : [A.libMonta, []];
+  const monta = (testo, sel) => t === 'monta' ? [testo, sel] : vaiA('monta', A.vaiMonta), corto = () => { const urta = sc.colonna < -C.distanzaMinima - .001; return monta(urta ? A.accorcia : A.allunga, urta ? ['[data-presa=gambe]', '[data-meno=gambe]'] : ['[data-presa=sfilo]', '[data-piu=sfilo]']); };
+  if (!gui) {
+    if (!S.mossi?.foro) return monta(A.gancio, ['[data-presa=foro]']); if (!v.montabile) return corto();
+    if (!c.dischi) return monta(A.zavorra, ['[data-presa=dischi]', '[data-piu=dischi]']); if (!S.mossi?.braccio) return monta(A.tubo, []); return vaiA('collauda', A.vaiCollauda);
+  }
+  // guidato: i conti portano avanti la missione
+  const val = id => PASSI.find(p => p.id === id).val(inc, c);
+  if (fatto('x')) { const vicino = F.fori(inc).reduce((a, b) => Math.abs(b - inc.xG) < Math.abs(a - inc.xG) ? b : a); if (Math.abs(c.foro - vicino) > .001 && !v.okT) return monta(A.gancioX + S.calc.x.txt + '.', ['[data-presa=foro]']); if (!v.montabile) return corto(); }
+  if (fatto('mz') && c.dischi * C.massaDisco < val('mz') - .01) return monta(A.dischi.replace('{n}', num(val('mz'), 1)), ['[data-presa=dischi]', '[data-piu=dischi]']);
+  if (fatto('Wf') && F.braccioDi(c.braccio).Wf < val('Wf') - 1) return monta(A.tuboW.replace('{n}', num(val('Wf') / 1000, 2)), []);
+  const i = PASSI.findIndex(p => !fatto(p.id)); if (i < 0) return vaiA('collauda', A.vaiCollauda);
+  const p = PASSI[i], st = S.calc[p.id] || {}, okF = p.formule[st.f]?.ok, mancano = p.slot.map(s => s[1]).filter(k => !(k in S.mis ? valido(k) : fatto(k)) && !PASSI.some(q => q.id === k));
+  if (okF && mancano.length) { const k = mancano[0], punti = k.split('-'); const come = k.includes('-') ? A.misura + punti.join(' e ') + '.' : ['m1', 'm2'].includes(k) ? A.bilance : A.targa; return t === 'misura' ? [come, k.includes('-') ? (strumento === 'metro' ? punti.filter(l => l !== primo).flatMap(l => [`[data-lett=${l}]`]) : ['[data-str=metro]']) : [['m1', 'm2'].includes(k) ? '[data-str=bilance]' : '[data-str=targa]']] : vaiA('misura', come); }
+  if (t !== 'calcola') return vaiA('calcola', A.vaiCalcola.replace('{n}', p.nome));
+  if (S.passo !== i) return S.passo === i - 1 && fatto(PASSI[S.passo].id) ? [A.avanti, ['[data-az=avanti]']] : [`Manca il conto ${i + 1}: ${p.nome}.`, [`[data-passo="${i}"]`]];
+  if (!okF) return [A.formula, []]; const libero = p.slot.find(s => !st.posti?.[s[0]]); return libero ? [A.dato + (S.posto || libero[0]) + '.', []] : [A.conto, []];
+}
+function adesso() {
+  const o = $('#ora'), r = prossimo(); for (const e of document.querySelectorAll('.lampeggia')) e.classList.remove('lampeggia'); o.hidden = !r; if (!r) return;
+  o.dataset.sel = r[1].join('|'); const h = `<b>Adesso</b>${esc(r[0])}`; if (o.innerHTML !== h) o.innerHTML = h; for (const q of r[1]) document.querySelectorAll(q).forEach(e => { if (!e.disabled) e.classList.add('lampeggia'); });
+}
 const CORPI = {
-  inizio() { return `<p class="dice">${CLIENTI[inc.cliente].testo}</p><button class="primario" data-az="prevedo" ${preseEl.foro?.dataset.mossa ? '' : 'disabled'}>${preseEl.foro?.dataset.mossa ? 'È la mia previsione' : 'Sposta il gancio dove resterebbe in piano'}</button>`; },
+  inizio() { return `<p class="dice">${CLIENTI[inc.cliente].testo}<br><b>${TESTI.obiettivo}</b></p><button class="primario" data-az="prevedo" ${preseEl.foro?.dataset.mossa ? '' : 'disabled'}>${preseEl.foro?.dataset.mossa ? 'È la mia previsione' : 'Prima sposta il gancio'}</button>`; },
   misura() {
     const lib = S.liv === 'libero';
     return `<div class="strumenti"><button data-str="metro" aria-pressed="${strumento === 'metro'}">Metro</button><button data-str="bilance">Leggi le bilance</button><button data-str="targa">Targhetta gru</button>${lib ? '<button data-str="livella">Goniometro</button>' : ''}</div>
@@ -124,8 +153,8 @@ const CORPI = {
   collauda() {
     if (!S.prev && !col) return `<p class="dice">Che cosa succederà con la gru montata così?</p><div class="prev">${[['ok', 'Regge'], ['ribaltata', 'Si ribalta'], ['piegato', 'Il braccio si piega'], ['inclinato', 'Il motore ruota']].map(([k, t]) => `<button data-prev="${k}">${t}</button>`).join('')}</div><p class="tenue" style="margin-top:12px">Collaudi rimasti: ${S.provMax - S.prove}. Ogni rottura si paga.</p>`;
     const f = col?.fase || 'tiro'; return `<div class="quadri"><div class="quadro"><svg id="q1" viewBox="0 0 160 92"></svg>Pressione del cilindro</div><div class="quadro"><div class="digit" id="q2"></div>Bilance A e B<div class="digit" id="q3" style="padding-top:6px"></div>Inclinazione</div></div>
-    <div class="leve"><button id="bPompa" data-tieni="pompa" ${f === 'sposta' ? 'disabled' : ''}>Pompa<small>${dito() ? 'tieni premuto' : 'tieni premuto o Spazio'}</small></button>${f === 'sposta' ? `<button data-tieni="sposta" id="bSposta" class="lampeggia">Sposta<small>${dito() ? 'tieni premuto' : 'tieni premuto o ←'}</small></button>` : `<button class="giu" data-tieni="scarica" id="bScarica">Scarica<small>${dito() ? 'tieni premuto' : 'tieni premuto o S'}</small></button>`}</div>
-    <p class="tenue" id="nota" style="margin-top:10px">${f === 'sposta' ? 'Porta la gru fuori dal vano. Attento al giunto nel pavimento.' : 'Pompa piano e guarda bilance e ruote. Puoi scaricare e tornare indietro.'}</p>`;
+    <div class="leve"><button id="bPompa" data-tieni="pompa" ${f === 'sposta' ? 'disabled' : ''}>Pompa<small>${dito() ? 'tieni premuto' : 'tieni premuto o Spazio'}</small></button>${f === 'sposta' ? `<button data-tieni="sposta" id="bSposta">Sposta<small>${dito() ? 'tieni premuto' : 'tieni premuto o ←'}</small></button>` : `<button class="giu" data-tieni="scarica" id="bScarica">Scarica<small>${dito() ? 'tieni premuto' : 'tieni premuto o S'}</small></button>`}</div>
+`;
   },
   capisci: () => capisci()
 };
@@ -178,7 +207,7 @@ function passaTempo(dt) {
   sc.posa(c); if (!c.film.length || c.t - c.film[c.film.length - 1].t > 1 / 40) if (tenuti.pompa || tenuti.sposta || c.esito || c.cadendo || c.fi > 0 || c.vel > 0) c.film.push(istantanea(c));
   if (tenuti.pompa && c.fase !== 'sposta' && !c.esito) { pompaT += dt; sc.gru.leva.rotation.z = .25 + .33 * Math.sin(c.t * 9); if (pompaT > .55) { pompaT = 0; Su.pompa(c.lambda); if (c.sigma > 170) Su.cigolio(c.sigma / 235); } }
   if (c.vel > .05) { pompaT += dt; if (pompaT > .1) { pompaT = 0; Su.rotola(c.vel * 2); } }
-  for (const e of c.eventi.splice(0)) { ({ stacco: Su.stacco, giunto: Su.colpo, ruote: () => { Su.cigolio(1); avvisa('Le ruote posteriori si staccano: scarica!'); }, snervo: () => { Su.cigolio(1); }, schianto: Su.schianto, inclinato: Su.colpo, piegato: Su.colpo, ribaltata: () => Su.cigolio(1), alto: () => { disegnaCorpo(); avvisa('Motore in alto. Ora tieni premuto Sposta.'); }, ricade: Su.colpo }[e] || (() => 0))(); }
+  for (const e of c.eventi.splice(0)) { ({ stacco: Su.stacco, giunto: Su.colpo, ruote: () => { Su.cigolio(1); avvisa('Le ruote posteriori si staccano: scarica!'); }, snervo: () => { Su.cigolio(1); }, schianto: Su.schianto, inclinato: Su.colpo, piegato: Su.colpo, ribaltata: () => Su.cigolio(1), alto: () => { disegnaCorpo();  }, ricade: Su.colpo }[e] || (() => 0))(); }
   sc.gru.colora(c.sigma / D.acciaio.ReL); if ($('#bForze').getAttribute('aria-pressed') === 'true') sc.forze(forzeStatiche(sc, inc, S.cfg, c)); quadri();
 }
 function finito() {
@@ -198,7 +227,7 @@ const barra = (n, v, max, col, t) => `<div class="barra"><span>${n}</span><i sty
 function capisci() {
   const u = S.ultimo, v = u.v, e = u.vinc ? TESTI.esiti[u.esito] : { t: 'Regge, ma il vincolo non è rispettato', d: S.vincolo.testo }, mx = Math.max(v.Ms, v.Mr * 1.5, 1), buono = u.ind.totale > 0, fine = S.prove >= S.provMax && !buono, N = { ok: 'regge', ribaltata: 'si ribalta', piegato: 'si piega', inclinato: 'ruota' };
   const riga = (n, val, min, ok) => `<tr><td>${n}</td><td class="n ${ok ? 'v' : 'r'}">${val} ${ok ? '✓' : '✗'}</td><td class="n">${min}</td></tr>`;
-  let h = `<h2 class="esito ${buono ? 'v' : 'r'}">${e.t}</h2><p>${e.d}</p>${film?.q.length > 5 ? `<label class="tit" for="moviola">Moviola: trascina, oppure rivedi al rallentatore</label><input type="range" id="moviola" min="0" max="${film.q.length - 1}" value="${film.i}"><button class="secondario" data-az="rivedi">Rivedi al rallentatore</button>` : ''}
+  let h = `<h2 class="esito ${buono ? 'v' : 'r'}">${e.t}</h2><p>${e.d}</p>${!buono && u.vinc && TESTI.rimedi[u.esito] ? `<div class="resp"><b>Come rimediare.</b> ${TESTI.rimedi[u.esito]}</div>` : ''}${film?.q.length > 5 ? `<label class="tit" for="moviola">Moviola: trascina, oppure rivedi al rallentatore</label><input type="range" id="moviola" min="0" max="${film.q.length - 1}" value="${film.i}"><button class="secondario" data-az="rivedi">Rivedi al rallentatore</button>` : ''}
   <div class="barre" style="margin-top:14px">${barra('Ribalta', v.Mr, mx, 'var(--male)', num(v.Mr) + ' N·m')}${barra('Tiene giù', v.Ms, mx, 'var(--bene)', num(v.Ms) + ' N·m')}</div>
   <table><tr><th>Margini</th><th style="text-align:right">La tua gru</th><th style="text-align:right">Richiesto</th></tr>${riga('Ribaltamento K', v.K > 99 || v.K == null ? '∞' : num(v.K, 2), '≥ 1,50', v.K >= 1.5 - 1e-9 || v.K == null)}${riga('Sicurezza del braccio', num(v.gR, 2), '≥ 3,00', v.gR >= 3 - 1e-9)}${riga('Inclinazione motore', num(Math.abs(v.teta), 1) + '°', '≤ 5,0°', Math.abs(v.teta) <= 5)}<tr><td>Tensione · freccia</td><td class="n" colspan="2">${num(v.sigma)} N/mm² · ${num(v.freccia, 1)} mm</td></tr></table>
   <p class="tenue">Avevi previsto: ${N[u.prev]}. ${u.giusta ? 'Previsione giusta.' : 'È andata diversamente.'}${S.previsto != null ? ` Il tuo primo gancio era a ${num(Math.abs(S.previsto - inc.xG) * 1000)} mm dal baricentro.` : ''}</p>`;
@@ -228,17 +257,17 @@ function menu() {
   if ($('#mLiv')) $('#mLiv').onchange = e => { memo.scrivi('livello', e.target.value); $('#foglio').close(); sfida = null; delete preseEl.foro.dataset.mossa; nuovo(S.n, e.target.value); }; $('#mSuono').onchange = e => { suono.attivo = e.target.checked; memo.scrivi('suono', suono.attivo); };
 }
 const azioni = {
-  prevedo() { S.previsto = S.cfg.foro; Su.bip(); vai('misura'); avvisa('Previsione segnata. Ora misura: comincia dalle bilance.', 5000); }, avanti() { S.passo++; S.posto = null; disegnaCorpo(); $('#corpo').scrollTop = 0; },
+  prevedo() { S.previsto = S.cfg.foro; Su.bip(); S.mossi = {}; vai('misura'); }, avanti() { S.passo++; S.posto = null; disegnaCorpo(); $('#corpo').scrollTop = 0; },
   legenda() { foglio('<h2>Punti di misura</h2><p><b>C</b> colonna e perno del braccio<br><b>K</b> attacco del cilindro sul braccio<br><b>H</b> gancio<br><b>W</b> ruota anteriore: qui la gru ruota se si ribalta<br><b>G</b> baricentro della gru<br><b>Z</b> zavorra<br><b>A</b>, <b>B</b> appoggi del motore, con le bilance</p>'); },
-  rivedi() { film.i = Math.max(0, film.q.length - (S.ultimo.esito === 'ribaltata' ? 260 : 200)); film.va = true; }, ripara() { col = null; S.prev = null; vai('monta'); avvisa('Che cosa cambi per primo?'); }, aiuto,
-  migliora() { S.vincolo = F.vincoloPer(inc, F.verifica(inc, S.ultimo.cfg), S.ultimo.cfg); S.prove = 0; S.rotture = 0; S.prev = null; S.costoRotture = 0; vai('monta'); avvisa(S.vincolo.testo, 6000); }, ritenta() { S.prove = 0; S.rotture = 0; S.costoRotture = 0; S.prev = null; vai('monta'); }, sfida: apriSfida,
+  rivedi() { film.i = Math.max(0, film.q.length - (S.ultimo.esito === 'ribaltata' ? 260 : 200)); film.va = true; }, ripara() { S.rimedia = S.ultimo.esito === 'ok' ? null : S.ultimo.esito; col = null; S.prev = null; vai('monta'); }, aiuto,
+  migliora() { S.rimedia = null; S.vincolo = F.vincoloPer(inc, F.verifica(inc, S.ultimo.cfg), S.ultimo.cfg); S.prove = 0; S.rotture = 0; S.prev = null; S.costoRotture = 0; vai('monta'); avvisa(S.vincolo.testo, 6000); }, ritenta() { S.prove = 0; S.rotture = 0; S.costoRotture = 0; S.prev = null; vai('monta'); }, sfida: apriSfida,
   altro() { $('#foglio').close(); if (docente) return; sfida = null; history.replaceState(null, '', location.pathname); delete preseEl.foro.dataset.mossa; nuovo(1 + Math.floor(Math.random() * 9999), memo.leggi('livello', 'osservazione')); },
   daccapo() { $('#foglio').close(); const m = S.mis, p = S.previsto, mx = S.provMax; delete preseEl.foro.dataset.mossa; nuovo(S.n, S.liv, { mis: m, previsto: p, provMax: mx }); }, schede() { foglio('<h2>Schede tecniche</h2>' + SCHEDE.map(s => `<h3>${s.t}</h3><p>${s.d}</p>${s.f ? `<p class="formula">${s.f}</p>` : ''}`).join('')); }
 };
 function clic(e) {
   const b = e.target.closest('button'); if (!b || b.disabled) return; sveglia(); const d = b.dataset;
   if (d.az) azioni[d.az](); else if (d.scheda) vai(d.scheda); else if (d.vista) sc.vista(d.vista); else if (d.meno) { sposta1(d.meno, -1); } else if (d.piu) sposta1(d.piu, 1); else if (d.braccio) imposta('braccio', d.braccio); else if (d.lett) toccaPunto(d.lett);
-  else if (d.str) { if (d.str === 'metro') { strumento = strumento === 'metro' ? null : 'metro'; primo = null; } else if (d.str === 'bilance') { annota('m1'); annota('m2'); avvisa('Lette: m₁ è la bilancia in A, m₂ quella in B.'); } else if (d.str === 'targa') { annota('mg'); annota('Rm'); annota('gR'); avvisa('Massa della gru e dati dell’acciaio sono sul taccuino.'); } else { annota('alfa'); avvisa(`Il braccio è inclinato di ${S.mis.alfa}° sull’orizzontale.`); } disegnaCorpo(); segni(); }
+  else if (d.str) { if (d.str === 'metro') { strumento = strumento === 'metro' ? null : 'metro'; primo = null; } else if (d.str === 'bilance') { annota('m1'); annota('m2'); if (S.liv !== 'osservazione') strumento = 'metro'; avvisa('Lette: m₁ è la bilancia in A, m₂ quella in B.'); } else if (d.str === 'targa') { annota('mg'); annota('Rm'); annota('gR'); avvisa('Massa della gru e dati dell’acciaio sono sul taccuino.'); } else { annota('alfa'); avvisa(`Il braccio è inclinato di ${S.mis.alfa}° sull’orizzontale.`); } disegnaCorpo(); segni(); }
   else if (d.passo) { S.passo = +d.passo; S.posto = null; disegnaCorpo(); } else if (d.form) { const p = PASSI[S.passo], st = S.calc[p.id] ||= {}; st.f = +d.form; st.msg = ''; p.formule[st.f].ok ? Su.bip() : Su.no(); salva(); disegnaCorpo(); } else if (d.posto) { const st = S.calc[PASSI[S.passo].id]; if (st.posti) delete st.posti[d.posto]; S.posto = d.posto; disegnaCorpo(); } else if (d.dato) scegliDato(d.dato); else if (d.prev) inizia(d.prev);
 }
 function tieni(k, v) { if (v) sveglia(); if (tenuti[k] !== v) { tenuti[k] = v; if (v) pompaT = .5; } }
@@ -256,7 +285,7 @@ function avvia() {
   document.addEventListener('submit', e => { const f = e.target.closest('[data-conto]'); if (!f) return; e.preventDefault(); const id = f.dataset.conto, u = $('#u_' + id); conto(id, $('#i_' + id).value, u.value || u.textContent); });
   document.addEventListener('input', e => { if (e.target.id === 'moviola') { film.va = false; film.i = +e.target.value; mostraFilm(); } });
   $('#bForze').onclick = () => { const b = $('#bForze'), on = b.getAttribute('aria-pressed') !== 'true'; b.setAttribute('aria-pressed', on); sc.gru.sforzi = on; if (film) mostraFilm(); else { sc.gru.colora(col ? col.sigma / D.acciaio.ReL : 0); sc.forze(on ? forzeStatiche(sc, inc, S.cfg, col || { lambda: 1, n: 1 }) : []); if (on && !col) { sc.gru.colora(F.verifica(inc, S.cfg).sigma / D.acciaio.ReL); if (S.liv === 'libero') { sc.forze(); sc.gru.colora(0); b.setAttribute('aria-pressed', false); avvisa('Nel calcolo libero le forze si vedono solo dopo il collaudo.'); } } } };
-  $('#bAiuto').onclick = aiuto; $('#bMenu').onclick = menu; $('#bChiudi').onclick = () => $('#foglio').close();
+  $('#bAiuto').onclick = aiuto; $('#ora').onclick = () => { const q = $('#ora').dataset.sel.split('|')[0], e = q && document.querySelector(q); if (e?.matches('[role=tab]')) e.click(); else e?.scrollIntoView({ block: 'center', behavior: 'smooth' }); }; $('#bMenu').onclick = menu; $('#bChiudi').onclick = () => $('#foglio').close();
   const sf = Q.get('sfida') && decodifica(Q.get('sfida')), n = parseInt(Q.get('incarico')), liv = LIVELLI[Q.get('livello')] ? Q.get('livello') : null, rip = memo.leggi('ripresa', null);
   if (sf) { sfida = sf; nuovo(sf.n, sf.liv); } else if (Q.get('sfida')) { nuovo(1, 'osservazione'); avvisa('Il link della sfida è incompleto. Fattelo rimandare.', 6000); }
   else if (n > 0 && n < 100000) { docente = true; nuovo(n, liv || 'guidato', { provMax: Math.min(9, Math.max(1, parseInt(Q.get('prove')) || D.collaudiMax)) }); }
