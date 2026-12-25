@@ -1,0 +1,30 @@
+// DATI E TESTI DELLA MISSIONE «LA MOLA CHE BRUCIA». Si può correggere senza toccare il resto.
+export const DATI = {
+  pezzi: 80, montaggiMax: 4, vMin: 20, volta: 15,                                              // velocità minima della mola m/s, avanzamento laterale per corsa mm
+  abrasivi: { corindone: ['Corindone', 1], carburo: ['Carburo di silicio', 1.25] }, grane: { 36: 1.6, 46: .8, 60: .4, 80: .3, 120: .2 },   // grana → R_a che lascia, µm
+  durezze: ['H', 'J', 'L', 'N', 'P'], diametri: [150, 200, 250, 300, 350, 400], passate: [.005, .01, .02, .03, .05],
+  // materiale: abrasivo giusto, durezze giuste, passata massima mm
+  materiali: { temprato: { nome: 'acciaio temprato', ab: 'corindone', dur: ['H', 'J'], a: .01 }, dolce: { nome: 'acciaio C40 non temprato', ab: 'corindone', dur: ['L', 'N'], a: .02 }, ghisa: { nome: 'ghisa', ab: 'carburo', dur: ['J', 'L'], a: .02 }, duro: { nome: 'metallo duro', ab: 'carburo', dur: ['H'], a: .01 } },
+  riparazione: { brucia: 120, impasta: 70, consuma: 60, ruvida: 50, scoppia: 400, lento: 20, onde: 50, fiacca: 40 }
+};
+export const PEZZI = ['le guide della slitta', 'i piani di riscontro', 'i coltelli della cesoia', 'le piastre dello stampo'];
+export const SCOPO = { breve: 'Scopo: scegliere, controllare e ravvivare una mola prima di usarla.', saprai: ['leggere la sigla di una mola;', 'calcolare la velocità periferica e il diametro massimo;', 'riconoscere una mola incrinata dal suono;', 'ravvivare la mola con il diamante;', 'capire bruciature, onde e superfici ruvide.'], argomenti: 'Rettifica, mole, parametri, norme di sicurezza.', prima: 'Velocità periferica, rugosità, materiali.' };
+export const TESTI = {
+  obiettivo: 'Scopri che cosa rovina i pezzi, poi monta una mola sicura per 80 pezzi.', domanda: 'La mola nuova farà 80 pezzi buoni?', pulsante: 'Rettifica i pezzi', finisciProva: 'Finisci la serie di pezzi.',
+  adesso: {
+    passa: 'Tieni premuto «Rettifica» e guarda la superficie.', accusa: 'Guarda il pezzo: che cosa non va?', smonta: 'Leggi che cosa non va, poi premi «Cambia la mola».',
+    str: { pezzo: 'Premi «Disegno del pezzo»: materiale, sovrametallo e R_a.', giri: 'Premi «Contagiri del mandrino»: quanto gira?', etichetta: 'Premi «Etichetta della mola»: velocità massima.', tabella: 'Premi «Tabella delle mole».' },
+    scommetti: 'Prima di provare, scegli che cosa succederà.', batti: 'Tocca ogni mola con il mazzuolo: una è incrinata.', scegli: 'Monta la mola che suona chiaro.', ravviva: 'Passa il diamante su tutta la faccia della mola.', avvia: 'La mola è sana e piana. Avvia.', durata: 'Tieni premuto «Rettifica i pezzi»: i pezzi scorrono veloci.', vaiCollauda: 'La mola è scelta. Apri Collauda.'
+  },
+  esiti: {
+    ok: { t: 'Serie promossa', d: '80 pezzi lisci, in quota e senza bruciature.' }, brucia: { t: 'I pezzi sono bruciati', d: 'Mola troppo dura o passata troppo profonda: i grani consumati non si staccano, sfregano e scaldano.' }, impasta: { t: 'La mola si è impastata', d: 'L’abrasivo non è adatto: i pori si riempiono di materiale e la mola non taglia più.' }, consuma: { t: 'La mola si è consumata', d: 'Troppo tenera per questo materiale: perde i grani prima che siano finiti.' },
+    ruvida: { t: 'La superficie è troppo ruvida', d: 'La grana era grossa: ha lasciato righe profonde.' }, scoppia: { t: 'La mola è scoppiata', d: 'Il riparo ha fermato i pezzi. Una mola incrinata o troppo veloce non regge la forza centrifuga.' }, lento: { t: 'La consegna è in ritardo', d: 'I pezzi sono buoni, ma servono troppe passate.' }, onde: { t: 'La superficie è a onde', d: 'La mola non era ravvivata: toccava solo in alcuni punti.' }, fiacca: { t: 'La mola non taglia', d: 'Sotto i 20 m/s i grani strappano invece di tagliare.' }
+  },
+  rimedi: { brucia: 'Per un pezzo duro serve una mola tenera, e una passata piccola.', impasta: 'Corindone per gli acciai, carburo di silicio per ghisa e metallo duro.', consuma: 'Prendi una mola un poco più dura.', ruvida: 'Prendi una grana più fine: numero più alto.', scoppia: 'Controlla il suono e la velocità scritta sull’etichetta.', lento: 'Aumenta la passata, finché il pezzo non brucia.', onde: 'Ravviva tutta la faccia con il diamante.', fiacca: 'Prendi una mola più grande.' },
+  aiuti: { inizio: ['Guarda il colore e le righe del pezzo.', 'Macchie scure: ha scaldato. Righe profonde: la grana è grossa.', 'Principio: una mola giusta perde i grani quando sono consumati.'], scelta: ['Pezzo duro, mola tenera. Pezzo tenero, mola dura.', 'Il numero della grana cresce quando i grani sono più fini.', 'Principio: v = π · D · n / 60 000, e mai oltre l’etichetta.'], montaggio: ['Una mola sana suona come una campana.', 'Una incrinata fa un suono sordo e breve.', 'Principio: la forza centrifuga apre le crepe.'] }
+};
+export const SCHEDE = [
+  { t: 'Sigla della mola', d: 'Abrasivo, grana, durezza, struttura, legante. Esempio: A 60 J 5 V, 35 m/s. A è corindone, C è carburo di silicio.', f: '' }, { t: 'Durezza della mola', d: 'È la forza con cui il legante trattiene i grani, non la durezza dei grani. H e J sono tenere, N e P dure.', f: '' }, { t: 'Velocità periferica', d: 'Non deve mai superare quella dell’etichetta.', f: 'v = π · D · n / 60 000     D = 60 000 · v / (π · n)' },
+  { t: 'Passate e tempo', d: 'A ogni passata la tavola attraversa tutta la larghezza, spostandosi di 15 mm per corsa.', f: 'i = s / a     t = i · (B / 15) · L / v_t' }, { t: 'Prova del suono', d: 'Si appende la mola pulita e asciutta e si batte piano con un mazzuolo di legno. Suono chiaro: sana. Suono sordo: incrinata, si scarta.', f: '' }, { t: 'Ravvivatura', d: 'Il diamante spiana la faccia e scopre grani nuovi.', f: '' },
+  { t: 'Sicurezza', d: 'Riparo sempre chiuso, occhiali, aspirazione. Una mola nuova si fa girare a vuoto stando di lato. Mai usare una mola caduta. Nel gioco puoi vederla scoppiare: in officina no.', f: '' }, { t: 'Che cosa abbiamo semplificato', d: 'Le scelte di abrasivo, grana e durezza sono valori tipici, da confrontare con il catalogo. Refrigerante, struttura e legante non sono considerati. Il numero di pezzi prima del difetto è approssimato.', f: '' }
+];

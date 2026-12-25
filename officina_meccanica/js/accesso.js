@@ -15,7 +15,10 @@ export const LEZIONI = [
   { id: 'bronzina', titolo: 'La bronzina che fuma', sotto: 'Scegli la bronzina e raschiala finché il perno appoggia bene.', temi: 'Perni, pressione specifica, riscaldamento', url: 'officina_meccanica/bronzina.html', dati: './missioni/bronzina-dati.js' },
   { id: 'guarnizioni', titolo: 'Il cilindro che perde olio', sotto: 'Scegli la guarnizione e infilala senza tagliarla.', temi: 'Guarnizioni, estrusione, materiali, rugosità', url: 'officina_meccanica/guarnizioni.html', dati: './missioni/guarnizioni-dati.js' },
   { id: 'catena', titolo: 'La catena che salta', sotto: 'Scegli la catena, tagliala alla maglia giusta e falla girare.', temi: 'Catene a rulli, pignoni, numero di maglie', url: 'officina_meccanica/catena.html', dati: './missioni/catena-dati.js' },
-  { id: 'riduttore', titolo: 'Il carico che torna giù', sotto: 'Scegli il riduttore, metti l’olio e tieni su il carico.', temi: 'Rotismi, riduttori, vite senza fine, rendimento', url: 'officina_meccanica/riduttore.html', dati: './missioni/riduttore-dati.js' }
+  { id: 'riduttore', titolo: 'Il carico che torna giù', sotto: 'Scegli il riduttore, metti l’olio e tieni su il carico.', temi: 'Rotismi, riduttori, vite senza fine, rendimento', url: 'officina_meccanica/riduttore.html', dati: './missioni/riduttore-dati.js' },
+  { id: 'fresatura', titolo: 'La fresa che si rovina', sotto: 'Scegli fresa, giri e avanzamento, poi azzerala sul pezzo.', temi: 'Velocità di taglio, avanzamento, potenza, usura', url: 'officina_meccanica/fresatura.html', dati: './missioni/fresatura-dati.js' },
+  { id: 'rettifica', titolo: 'La mola che brucia', sotto: 'Scegli la mola, provala dal suono e ravvivala.', temi: 'Mole, grana, velocità periferica, sicurezza', url: 'officina_meccanica/rettifica.html', dati: './missioni/rettifica-dati.js' },
+  { id: 'cicli', titolo: 'Il ciclo che si blocca', sotto: 'Trova il guasto e insegna di nuovo il ciclo alla macchina.', temi: 'Cicli pneumatici, segnali bloccanti, cascata, PLC', url: 'officina_meccanica/cicli.html', dati: './missioni/cicli-dati.js' }
 ];
 const Q = new URLSearchParams(location.search), noto = id => LEZIONI.some(l => l.id === id);
 // La scelta del docente viaggia nel link: «gru-albero_20270120» = gru subito, albero dal 20 gennaio 2027.

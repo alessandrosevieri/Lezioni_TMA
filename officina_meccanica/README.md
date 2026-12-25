@@ -18,12 +18,15 @@ Simulazioni di officina per la classe terza. Missioni:
 - **Il cilindro che perde olio**: fluido, temperatura, estrusione, velocità, rugosità, montaggio del labbro
 - **La catena che salta**: rapporto, forza nella catena, passo, file, numero pari di maglie
 - **Il carico che torna giù**: tipi di riduttore, rendimento, irreversibilità, freno, livello dell’olio
+- **La fresa che si rovina**: velocità di taglio, avanzamento per dente, passate, potenza, azzeramento sul pezzo
+- **La mola che brucia**: abrasivo, grana, durezza, velocità periferica, prova del suono, ravvivatura
+- **Il ciclo che si blocca**: segnali bloccanti, gruppi, selettori, PLC, tempo di ciclo, finecorsa
 
 - `index.html`: la gru
 - `albero.html`: l’albero con puleggia
 - `cuscinetti.html`: i cuscinetti
 - `cinghie.html`: le cinghie
-- `ingranaggi.html`, `frizione.html`, `trazione.html`, `flessione.html`, `pneumatica.html`, `paranco.html`, `martinetto.html`, `puntone.html`, `bronzina.html`, `guarnizioni.html`, `catena.html`, `riduttore.html`: le altre
+- `ingranaggi.html`, `frizione.html`, `trazione.html`, `flessione.html`, `pneumatica.html`, `paranco.html`, `martinetto.html`, `puntone.html`, `bronzina.html`, `guarnizioni.html`, `catena.html`, `riduttore.html`, `fresatura.html`, `rettifica.html`, `cicli.html`: le altre
 - `../docente.html`: lezioni visibili e prove
 
 ## Pubblicare con GitHub Pages
@@ -73,6 +76,12 @@ Tutto è in `js/missioni/` (`gru-dati.js`, `albero-dati.js`, `cuscinetti-dati.js
 **Catena:** scelta con la forza e grado di sicurezza 10, non con i grafici di potenza del costruttore. Carichi di rottura tipici.
 
 **Riduttore:** 0,98 per ogni coppia di ruote, rendimenti tipici per la vite. I denti nella scena mostrano il tipo di riduttore, non il numero vero. Su un argano vero il freno c’è sempre.
+
+**Fresatura:** velocità di taglio e pressione di taglio sono valori tipici. Refrigerante e lunghezza d’ingresso della fresa trascurati. Pezzi prima dell’usura approssimati. Distanza del foglietto ingrandita.
+
+**Rettifica:** abrasivo, grana e durezza consigliati sono valori tipici. Refrigerante, struttura e legante non considerati. Pezzi prima del difetto approssimati.
+
+**Cicli:** una sola velocità per tutte le corse, nessuna fase contemporanea. Il PLC è mostrato come sequenza di passi, senza programma ladder.
 
 **Cuscinetti:** solo radiali rigidi a sfere. I fattori e e Y sono fissi per ogni incarico. I coefficienti C sono valori tipici: per un lavoro vero si usa il catalogo del costruttore. Lo sporco, l’acqua e un montaggio sbagliato riducono la durata con un fattore scelto per la simulazione.
 
