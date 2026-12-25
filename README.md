@@ -12,6 +12,9 @@ Simulazioni di officina per Tecnologie meccaniche e applicazioni.
 - [La chiave che si torce](officina_meccanica/flessione.html): momento, flessione, torsione
 - [Il cilindro che si ferma](officina_meccanica/pneumatica.html): forza, valvole, velocità, consumo d’aria
 - [Il carico che non sale](officina_meccanica/paranco.html): leva, carrucole, paranco, verricello, funi
+- [La macchina che scende](officina_meccanica/martinetto.html): leva, piano inclinato, vite
+- [Il puntone che si piega](officina_meccanica/puntone.html): carico di punta, metodo ω
+- [La bronzina che fuma](officina_meccanica/bronzina.html): pressione specifica, riscaldamento
 
 ## Decidere che cosa vedono gli studenti
 Tutto dalla pagina `docente.html`: si spuntano le lezioni e si manda il link (o il QR). La scelta è scritta nel link, quindi non serve toccare GitHub. Chi apre il sito senza link vede l’elenco di `lezioni-visibili.json`, di solito vuoto.

@@ -9,7 +9,10 @@ export const LEZIONI = [
   { id: 'trazione', titolo: 'Il pezzo che cede', sotto: 'Spezza una provetta, poi scegli tirante, perno e colonnine.', temi: 'Trazione, compressione, taglio, prova di trazione', url: 'officina_meccanica/trazione.html', dati: './missioni/trazione-dati.js' },
   { id: 'flessione', titolo: 'La chiave che si torce', sotto: 'Costruisci una chiave che stringa senza piegarsi e senza torcersi.', temi: 'Momento, flessione, torsione, moduli di resistenza', url: 'officina_meccanica/flessione.html', dati: './missioni/flessione-dati.js' },
   { id: 'pneumatica', titolo: 'Il cilindro che si ferma', sotto: 'Collega i tubi, dai aria e regola uno spintore che lavori davvero.', temi: 'Pressione, forza dei cilindri, valvole, velocità, consumo d’aria', url: 'officina_meccanica/pneumatica.html', dati: './missioni/pneumatica-dati.js' },
-  { id: 'paranco', titolo: 'Il carico che non sale', sotto: 'Passa la fune fra le carrucole e solleva un motore con una mano.', temi: 'Leva, carrucole, paranco, verricello, funi', url: 'officina_meccanica/paranco.html', dati: './missioni/paranco-dati.js' }
+  { id: 'paranco', titolo: 'Il carico che non sale', sotto: 'Passa la fune fra le carrucole e solleva un motore con una mano.', temi: 'Leva, carrucole, paranco, verricello, funi', url: 'officina_meccanica/paranco.html', dati: './missioni/paranco-dati.js' },
+  { id: 'martinetto', titolo: 'La macchina che scende', sotto: 'Alza una macchina con la leva e tienila su con una vite.', temi: 'Leva, piano inclinato, vite, attrito', url: 'officina_meccanica/martinetto.html', dati: './missioni/martinetto-dati.js' },
+  { id: 'puntone', titolo: 'Il puntone che si piega', sotto: 'Scegli un puntone, mettilo a piombo e caricalo.', temi: 'Carico di punta, snellezza, metodo ω', url: 'officina_meccanica/puntone.html', dati: './missioni/puntone-dati.js' },
+  { id: 'bronzina', titolo: 'La bronzina che fuma', sotto: 'Scegli la bronzina e raschiala finché il perno appoggia bene.', temi: 'Perni, pressione specifica, riscaldamento', url: 'officina_meccanica/bronzina.html', dati: './missioni/bronzina-dati.js' }
 ];
 const Q = new URLSearchParams(location.search), noto = id => LEZIONI.some(l => l.id === id);
 // La scelta del docente viaggia nel link: «gru-albero_20270120» = gru subito, albero dal 20 gennaio 2027.

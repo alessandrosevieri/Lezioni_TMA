@@ -1,10 +1,10 @@
 // Gruppi di lezioni mostrati a studenti e docente. Ogni missione sta in un gruppo solo.
 export const GRUPPI = [
   { t: 'Statica', l: ['gru'] },
-  { t: 'Macchine semplici', l: ['paranco'] },
+  { t: 'Macchine semplici', l: ['paranco', 'martinetto'] },
   { t: 'Trasmissione del moto', l: ['ingranaggi', 'frizione', 'cinghie'] },
-  { t: 'Resistenza dei materiali', l: ['trazione', 'flessione', 'albero'] },
-  { t: 'Supporti e cuscinetti', l: ['cuscinetti'] },
+  { t: 'Resistenza dei materiali', l: ['trazione', 'flessione', 'albero', 'puntone'] },
+  { t: 'Supporti e cuscinetti', l: ['bronzina', 'cuscinetti'] },
   { t: 'Comandi automatici', l: ['pneumatica'] }
 ];
 // Gruppi con le loro lezioni; una missione dimenticata finisce in «Altre», così non sparisce mai.

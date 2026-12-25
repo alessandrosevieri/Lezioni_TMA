@@ -12,12 +12,15 @@ Simulazioni di officina per la classe terza. Missioni:
 - **La chiave che si torce**: braccio a flessione, gambo a torsione, moduli di resistenza
 - **Il cilindro che si ferma**: forza del cilindro, valvole 3/2 e 5/2, collegamenti, velocità, consumo d’aria
 - **Il carico che non sale**: tiri di fune, manovella, rendimento, fune con sicurezza 5
+- **La macchina che scende**: leva con cuneo, angolo del filetto, attrito, vite irreversibile
+- **Il puntone che si piega**: snellezza, vincoli, coefficiente ω, montaggio a piombo
+- **La bronzina che fuma**: pressione specifica, prodotto p · v, materiali, raschiatura
 
 - `index.html`: la gru
 - `albero.html`: l’albero con puleggia
 - `cuscinetti.html`: i cuscinetti
 - `cinghie.html`: le cinghie
-- `ingranaggi.html`, `frizione.html`, `trazione.html`, `flessione.html`, `pneumatica.html`, `paranco.html`: le altre
+- `ingranaggi.html`, `frizione.html`, `trazione.html`, `flessione.html`, `pneumatica.html`, `paranco.html`, `martinetto.html`, `puntone.html`, `bronzina.html`: le altre
 - `../docente.html`: lezioni visibili e prove
 
 ## Pubblicare con GitHub Pages
@@ -55,6 +58,12 @@ Tutto è in `js/missioni/` (`gru-dati.js`, `albero-dati.js`, `cuscinetti-dati.js
 **Pneumatica:** al ritorno il carrello è vuoto. La velocità cresce in proporzione all’apertura della vite. La molla del semplice effetto ha una forza tipica. I cicli prima del guasto sono approssimati.
 
 **Paranco:** rendimento 0,95 per ogni tiro. Peso della fune e del bozzello trascurati. I carichi di rottura delle funi sono valori tipici. La corsa sullo schermo è in scala.
+
+**Martinetto:** fianco del filetto piatto, attrito sempre 0,12, attrito sotto la testa trascurato. Bracci corti e sollevamenti ingranditi sullo schermo.
+
+**Puntone:** acciaio S235, σ ammissibile 150 N/mm², incastri perfetti. Il carico di cedimento è legato alla verifica ω, non alla formula di Eulero. Piega e inclinazione ingrandite.
+
+**Bronzina:** limiti p e p · v tipici. Temperatura e ore prima del guasto approssimate. Raschiatura abbreviata.
 
 **Cuscinetti:** solo radiali rigidi a sfere. I fattori e e Y sono fissi per ogni incarico. I coefficienti C sono valori tipici: per un lavoro vero si usa il catalogo del costruttore. Lo sporco, l’acqua e un montaggio sbagliato riducono la durata con un fattore scelto per la simulazione.
 
