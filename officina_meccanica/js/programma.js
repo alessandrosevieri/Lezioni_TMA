@@ -7,7 +7,7 @@ export const GRUPPI = [
   { t: 'Supporti, cuscinetti e tenute', l: ['bronzina', 'cuscinetti', 'guarnizioni'] },
   { t: 'Lavorazioni alle macchine utensili', l: ['fresatura', 'rettifica'] },
   { t: 'Pneumatica, oleodinamica e comandi', l: ['pneumatica', 'cicli', 'oleodinamica'] },
-  { t: 'Calore e macchine termiche', l: ['calore', 'combustione'] }
+  { t: 'Calore e macchine termiche', l: ['calore', 'combustione', 'gas', 'motori', 'vapore'] }
 ];
 // Gruppi con le loro lezioni; una missione dimenticata finisce in «Altre», così non sparisce mai.
 export function perGruppo(lezioni) { const g = GRUPPI.map(x => ({ ...x, lez: x.l.map(id => lezioni.find(l => l.id === id)).filter(Boolean) })), r = lezioni.filter(l => !GRUPPI.some(x => x.l.includes(l.id))); if (r.length) g.push({ t: 'Altre', lez: r }); return g.filter(x => x.lez.length); }

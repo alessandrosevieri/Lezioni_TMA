@@ -1,0 +1,28 @@
+// DATI E TESTI DELLA MISSIONE «IL MOTORE CHE BATTE». Si può correggere senza toccare il resto.
+export const DATI = {
+  ore: 500, montaggiMax: 4, T1: 20, gamma: 1.4, k: .6, taglio: 1.17, Tmin: 600, tolAnt: 3,    // aria aspirata °C, quota del ciclo teorico che si ottiene davvero, fattore del ciclo Diesel, temperatura per accendere il gasolio °C, errore d'anticipo ammesso °
+  // carburante: rapporto di compressione massimo, calore per cm³ di cilindrata J, € in più di allestimento
+  carburanti: { b95: { nome: 'Benzina 95', tipo: 'otto', rmax: 10.5, eur: 0 }, b98: { nome: 'Benzina 98', tipo: 'otto', rmax: 11.5, eur: 45 }, b100: { nome: 'Benzina 100', tipo: 'otto', rmax: 12.5, eur: 95 }, gasolio: { nome: 'Gasolio', tipo: 'diesel', rmax: 21, eur: 0 } },
+  calore: { otto: 3.0, diesel: 2.5 }, guarnizioni: [.8, 1.2, 1.6, 2, 2.6], riparazione: { batte: 420, spento: 60, fiacco: 40, tardi: 50 }
+};
+export const USI = ['la motopompa', 'il gruppo elettrogeno', 'il compressore da cantiere', 'il muletto'];
+export const SCOPO = { breve: 'Scopo: scegliere testata, guarnizione e carburante, poi mettere in fase il motore.', saprai: ['calcolare cilindrata e rapporto di compressione;', 'calcolare quanto si scalda l’aria compressa in fretta;', 'calcolare il rendimento teorico e la potenza;', 'distinguere ciclo Otto e ciclo Diesel;', 'regolare l’anticipo con la lampada stroboscopica.'], argomenti: 'Cicli Otto, Diesel, Sabathè, limite di Carnot, detonazione.', prima: 'Trasformazione adiabatica, kelvin, potenza.' };
+export const TESTI = {
+  obiettivo: 'Scopri che cosa non va, poi rimonta il motore per 500 ore.', domanda: 'Il motore farà 500 ore con la potenza giusta?', pulsante: 'Fai lavorare il motore', finisciProva: 'Finisci la prova del motore.',
+  adesso: {
+    avvia: 'Tieni premuto «Avvia» e guarda pistone e grafico.', accusa: 'Guarda il motore e il grafico: che cosa non va?', smonta: 'Leggi che cosa non va, poi premi «Rimonta il motore».',
+    str: { targa: 'Premi «Targhetta del motore»: misure, cilindri e giri.', scheda: 'Premi «Scheda del lavoro»: quanta potenza serve?', tabella: 'Premi «Tabella dei carburanti».' },
+    scommetti: 'Prima di provare, scegli che cosa succederà.', lampada: 'Accendi la lampada: la tacca sul volano sembra ferma.', anticipa: 'La tacca è in ritardo: gira il corpo verso anticipo.', ritarda: 'Troppo anticipo: gira il corpo verso ritardo.', servizio: 'La tacca è sulla fascia verde. Metti in servizio.', durata: 'Tieni premuto «Fai lavorare il motore».', vaiCollauda: 'Il motore è scelto. Apri Collauda.'
+  },
+  esiti: {
+    ok: { t: 'Motore promosso', d: '500 ore, con la potenza giusta e senza battere.' }, batte: { t: 'Il pistone è forato', d: 'La miscela esplodeva da sola o troppo presto: colpi di pressione contro il pistone che sale.' }, soffia: { t: 'La guarnizione ha soffiato', d: 'Compressione troppo alta: la pressione ha aperto la testata.' }, spento: { t: 'Il motore non parte', d: 'L’aria compressa non è abbastanza calda per accendere il gasolio.' },
+    fiacco: { t: 'Il motore è fiacco', d: 'Compressione bassa, rendimento basso: il calore finisce nello scarico.' }, tardi: { t: 'Lo scarico è rovente', d: 'Accensione in ritardo: la miscela brucia quando il pistone sta già scendendo.' }
+  },
+  rimedi: { batte: 'Meno compressione, oppure benzina con più ottani. Controlla anche l’anticipo.', soffia: 'Meno compressione: camera più grande o guarnizione più spessa.', spento: 'Più compressione: camera più piccola o guarnizione più sottile.', fiacco: 'Più compressione, finché il carburante lo permette.', tardi: 'Porta la tacca nella fascia verde con la lampada.' },
+  aiuti: { inizio: ['Guarda l’area dentro il grafico: è il lavoro.', 'Punte a zig zag: batte. Area stretta: manca compressione.', 'Principio: più comprimi, più rendi; ma l’aria si scalda.'], scelta: ['Camera più piccola, compressione più alta.', 'Anche la guarnizione aggiunge volume.', 'Principio: r = (V + V_c) / V_c.'], montaggio: ['La lampada lampeggia una volta a giro.', 'Per questo la tacca sembra ferma.', 'Principio: la combustione vuole tempo, quindi si accende un poco prima.'] }
+};
+export const SCHEDE = [
+  { t: 'Rapporto di compressione', d: 'Dice quante volte si riduce il volume quando il pistone sale. V_c è la camera più lo spessore della guarnizione.', f: 'r = (V + V_c) / V_c' }, { t: 'Compressione adiabatica', d: 'È così rapida che il calore non esce: l’aria si scalda. Temperature in kelvin.', f: 'T₂ = T₁ · r^0,4' }, { t: 'Ciclo Otto', d: 'Compressione, scoppio a volume costante, espansione, scarico. Lo accende la candela.', f: 'η = 1 − 1 / r^0,4' },
+  { t: 'Ciclo Diesel', d: 'Si comprime solo aria. Il gasolio brucia mentre il pistone scende, a pressione quasi costante. A parità di r rende un poco meno.', f: 'η = 1 − 1,17 / r^0,4' }, { t: 'Ciclo Sabathè', d: 'È il più vicino ai diesel veloci: brucia prima a volume costante, poi a pressione costante.', f: '' }, { t: 'Limite di Carnot', d: 'Nessun motore fra due temperature può superarlo.', f: 'η_max = 1 − T_fredda / T_calda' }, { t: 'Potenza', d: 'In un quattro tempi ogni cilindro lavora una volta ogni due giri. Il motore vero ottiene circa il 60% del teorico.', f: 'P = 0,6 · η · Q · z · n / 120 000' },
+  { t: 'Sicurezza', d: 'Mai far girare un motore al chiuso: il monossido uccide. Capelli e maniche lontani da cinghie e volano: con la lampada sembrano fermi, ma girano.', f: '' }, { t: 'Che cosa abbiamo semplificato', d: 'Aria come gas ideale. Limiti di compressione, calore per ciclo e il fattore 0,6 sono valori tipici. Il grafico è teorico, smussato agli angoli. Un solo cilindro visibile. Le ore prima del guasto sono approssimate.', f: '' }
+];

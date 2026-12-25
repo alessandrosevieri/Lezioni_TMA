@@ -24,6 +24,9 @@ Simulazioni di officina per Tecnologie meccaniche e applicazioni.
 - [La pressa senza forza](officina_meccanica/oleodinamica.html): pressione, portata, pompe, valvola di massima
 - [La vasca che non scalda](officina_meccanica/calore.html): calore specifico, isolamento, termocamera
 - [La caldaia che fuma](officina_meccanica/combustione.html): combustibili, aria, fumi, rendimento
+- [Il banco ad aria che affonda](officina_meccanica/gas.html): leggi dei gas, trasformazioni, primo principio
+- [Il motore che batte](officina_meccanica/motori.html): cicli Otto e Diesel, compressione, anticipo
+- [La turbina che si rovina](officina_meccanica/vapore.html): vapore, ciclo Rankine, condensatore
 
 ## Decidere che cosa vedono gli studenti
 Tutto dalla pagina `docente.html?docente`: si spuntano le lezioni e si manda il link (o il QR). La scelta è scritta nel link, quindi non serve toccare GitHub. Chi apre il sito senza link vede l’elenco di `lezioni-visibili.json`, di solito vuoto.

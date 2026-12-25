@@ -24,12 +24,15 @@ Simulazioni di officina per la classe terza. Missioni:
 - **La pressa senza forza**: area, portata, cilindrata, tubo, potenza, spurgo, valvola di massima
 - **La vasca che non scalda**: calore specifico, potenza, isolamento, coperchio, ponte termico
 - **La caldaia che fuma**: potere calorifico, portata, aria teorica e reale, lettura della fiamma e dei fumi
+- **Il banco ad aria che affonda**: pressione assoluta, isoterma, isobara, isocora, adiabatica, primo principio
+- **Il motore che batte**: cilindrata, compressione, cicli Otto e Diesel, rendimento, anticipo
+- **La turbina che si rovina**: vapore, ciclo Rankine, titolo, vuoto, avviamento della linea
 
 - `index.html`: la gru
 - `albero.html`: l’albero con puleggia
 - `cuscinetti.html`: i cuscinetti
 - `cinghie.html`: le cinghie
-- `ingranaggi.html`, `frizione.html`, `trazione.html`, `flessione.html`, `pneumatica.html`, `paranco.html`, `martinetto.html`, `puntone.html`, `bronzina.html`, `guarnizioni.html`, `catena.html`, `riduttore.html`, `fresatura.html`, `rettifica.html`, `cicli.html`, `oleodinamica.html`, `calore.html`, `combustione.html`: le altre
+- `ingranaggi.html`, `frizione.html`, `trazione.html`, `flessione.html`, `pneumatica.html`, `paranco.html`, `martinetto.html`, `puntone.html`, `bronzina.html`, `guarnizioni.html`, `catena.html`, `riduttore.html`, `fresatura.html`, `rettifica.html`, `cicli.html`, `oleodinamica.html`, `calore.html`, `combustione.html`, `gas.html`, `motori.html`, `vapore.html`: le altre
 - `../docente.html?docente`: lezioni visibili e prove
 
 ## Pubblicare con GitHub Pages
@@ -91,6 +94,12 @@ Tutto è in `js/missioni/` (`gru-dati.js`, `albero-dati.js`, `cuscinetti-dati.js
 **Calore:** liquido tutto alla stessa temperatura; lamiera e pezzi trascurati. I coefficienti di scambio con l’aria sono valori tipici. Il calcolo usa le dispersioni massime, quindi è prudente.
 
 **Combustione:** poteri calorifici, aria teorica e prezzi tipici. Rendimento stimato da ossigeno e temperatura dei fumi. Monossido e ore prima del guasto approssimati.
+
+**Gas:** aria come gas ideale, senza perdite né attriti. Il raffreddamento è accelerato.
+
+**Motori:** aria come gas ideale. Limiti di compressione, calore per ciclo e quota reale del rendimento (0,6) sono valori tipici. Rapporto d’iniezione del Diesel fisso a 2.
+
+**Vapore:** valori da tabella con errore sotto l’1%. Rendimento della turbina fisso a 0,80, lavoro della pompa trascurato.
 
 **Cuscinetti:** solo radiali rigidi a sfere. I fattori e e Y sono fissi per ogni incarico. I coefficienti C sono valori tipici: per un lavoro vero si usa il catalogo del costruttore. Lo sporco, l’acqua e un montaggio sbagliato riducono la durata con un fattore scelto per la simulazione.
 

@@ -21,7 +21,10 @@ export const LEZIONI = [
   { id: 'cicli', titolo: 'Il ciclo che si blocca', sotto: 'Trova il guasto e insegna di nuovo il ciclo alla macchina.', temi: 'Cicli pneumatici, segnali bloccanti, cascata, PLC', url: 'officina_meccanica/cicli.html', dati: './missioni/cicli-dati.js' },
   { id: 'oleodinamica', titolo: 'La pressa senza forza', sotto: 'Scegli cilindro e pompa, togli l’aria e tara la valvola.', temi: 'Pressione, portata, pompe, perdite, valvola di massima', url: 'officina_meccanica/oleodinamica.html', dati: './missioni/oleodinamica-dati.js' },
   { id: 'calore', titolo: 'La vasca che non scalda', sotto: 'Cerca con la termocamera dove scappa il calore.', temi: 'Calore specifico, conduzione, convezione, irraggiamento', url: 'officina_meccanica/calore.html', dati: './missioni/calore-dati.js' },
-  { id: 'combustione', titolo: 'La caldaia che fuma', sotto: 'Scegli il bruciatore e regola l’aria guardando la fiamma.', temi: 'Potere calorifico, aria teorica, fumi, rendimento', url: 'officina_meccanica/combustione.html', dati: './missioni/combustione-dati.js' }
+  { id: 'combustione', titolo: 'La caldaia che fuma', sotto: 'Scegli il bruciatore e regola l’aria guardando la fiamma.', temi: 'Potere calorifico, aria teorica, fumi, rendimento', url: 'officina_meccanica/combustione.html', dati: './missioni/combustione-dati.js' },
+  { id: 'gas', titolo: 'Il banco ad aria che affonda', sotto: 'Prevedi che cosa fa l’aria chiusa: peso, sole, colpi.', temi: 'Isoterma, isobara, isocora, adiabatica, primo principio', url: 'officina_meccanica/gas.html', dati: './missioni/gas-dati.js' },
+  { id: 'motori', titolo: 'Il motore che batte', sotto: 'Scegli la compressione e metti in fase con la lampada.', temi: 'Cicli Otto e Diesel, rendimento, detonazione, anticipo', url: 'officina_meccanica/motori.html', dati: './missioni/motori-dati.js' },
+  { id: 'vapore', titolo: 'La turbina che si rovina', sotto: 'Regola l’impianto e avvia la linea senza colpi d’ariete.', temi: 'Vapore, calore latente, ciclo Rankine, condensatore', url: 'officina_meccanica/vapore.html', dati: './missioni/vapore-dati.js' }
 ];
 const Q = new URLSearchParams(location.search), noto = id => LEZIONI.some(l => l.id === id);
 // La scelta del docente viaggia nel link: «gru-albero_20270120» = gru subito, albero dal 20 gennaio 2027.
