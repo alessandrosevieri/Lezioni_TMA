@@ -21,7 +21,7 @@ export function officina(s) {
   scatola(g, mat.legno, 1.9, .06, .6, -3.1, .88, -2.1); for (const x of [-3.95, -2.25]) scatola(g, mat.telaio, .07, .86, .5, x, .43, -2.1); scatola(g, mat.telaio, .6, .5, .5, -2.7, .58, -2.1); for (const y of [.45, .62, .78]) scatola(g, mat.zinco, .3, .02, .02, -2.7, y, -1.84);
   scatola(g, mat.ghisa, .16, .1, .2, -3.4, .96, -1.95); scatola(g, mat.ghisa, .16, .09, .05, -3.4, 1.05, -2.0); scatola(g, mat.ghisa, .16, .09, .05, -3.4, 1.05, -1.88); cilindro(g, mat.acciaio, .012, .24, -3.4, 1.0, -1.74, 'z');
   // estintore e armadio
-  cilindro(g, mat.rosso, .08, .46, .65, .62, -2.36); cilindro(g, mat.scuro, .03, .08, .65, .89, -2.36);
+  cilindro(g, mat.rosso, .08, .46, 3.1, .62, -2.36); cilindro(g, mat.scuro, .03, .08, 3.1, .89, -2.36);
   scatola(g, mat.telaio, 1.1, 1.75, .45, 3.9, .88, -2.2, .02); scatola(g, mat.scuro, .012, 1.65, .01, 3.9, .88, -1.97, 0);
   // rastrelliera dei bracci
   const r = new THREE.Group(); r.position.set(-1.0, .55, -2.3); g.add(r); for (const x of [-.75, .75]) { scatola(r, mat.scuro, .05, 1.1, .05, x, 0, -.1); for (let i = 0; i < 6; i++) scatola(r, mat.scuro, .04, .02, .2, x, -.42 + i * .15, 0); }

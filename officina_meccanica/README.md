@@ -6,11 +6,16 @@ Simulazioni di officina per la classe terza. Missioni:
 - **L’albero con puleggia**: flesso-torsione, momento ideale, fatica, freccia
 - **Il cuscinetto che canta**: reazioni, carico equivalente, durata, vincolato e libero, montaggio
 - **La cinghia che fischia**: rapporto, lunghezza, avvolgimento, numero di cinghie, montaggio e tensione
+- **Il riduttore che perde un dente**: rapporto, modulo, numero di denti, forza sul dente, gioco
+- **La ruota che scivola**: aderenza, forza premente, rivestimenti, larghezza, molla
+- **Il pezzo che cede**: prova di trazione, tirante, perno a taglio, colonnine compresse
+- **La chiave che si torce**: braccio a flessione, gambo a torsione, moduli di resistenza
 
 - `index.html`: la gru
 - `albero.html`: l’albero con puleggia
 - `cuscinetti.html`: i cuscinetti
 - `cinghie.html`: le cinghie
+- `ingranaggi.html`, `frizione.html`, `trazione.html`, `flessione.html`: le altre quattro
 - `../docente.html`: lezioni visibili e prove
 
 ## Pubblicare con GitHub Pages
@@ -19,13 +24,14 @@ Le istruzioni sono nel README principale del repository.
 Aprire `index.html` con un doppio clic non basta: i moduli JavaScript funzionano solo da un indirizzo web.
 
 ## Correggere testi e valori
-Tutto è in `js/missioni/` (`gru-dati.js`, `albero-dati.js`, `cuscinetti-dati.js`, `cinghie-dati.js`): testi, aiuti, margini richiesti, costi, materiali. Dopo una modifica: `node test/fisica.test.mjs`, `node test/albero.test.mjs`, `node test/cuscinetti.test.mjs` e `node test/cinghie.test.mjs`.
+Tutto è in `js/missioni/` (`gru-dati.js`, `albero-dati.js`, `cuscinetti-dati.js`, `cinghie-dati.js`, `ingranaggi-dati.js`, `frizione-dati.js`, `trazione-dati.js`, `flessione-dati.js`): testi, aiuti, margini richiesti, costi, materiali. Dopo una modifica: `node test/fisica.test.mjs`, `node test/albero.test.mjs`, `node test/cuscinetti.test.mjs` e così via, un file per ogni missione.
 
 | Cartella | Contenuto |
 |---|---|
 | `js/fisica` | equazioni e generatore degli incarichi, senza grafica |
 | `js/grafica` | officina, veicolo, gru e motore |
 | `js/missioni` | testi e dati correggibili |
+| `js/officina-base.js` | motore comune delle quattro missioni più recenti |
 | `js/blocco.js` | passi del calcolo e riconoscimento degli errori |
 | `js/sfida.js` | link della sfida |
 | `test` | prove numeriche della fisica |
@@ -34,6 +40,14 @@ Tutto è in `js/missioni/` (`gru-dati.js`, `albero-dati.js`, `cuscinetti-dati.js
 **Albero:** si trascurano il peso dell’albero, il taglio e, nel calcolo guidato, il peso della puleggia. Cave e spigoli sono compresi in un limite di fatica ridotto (un quarto di R_m). La curva di fatica è semplificata.
 
 **Cinghie:** una sola sezione, SPZ. Portate e fattori C_γ e C_L sono valori tipici: per un lavoro vero si usa il catalogo del costruttore. La tensione segue il metodo dei cataloghi; le ore di durata con carichi sbagliati sono approssimate. Non c'è l'assestamento dopo la prima mezz'ora.
+
+**Ruote dentate:** denti diritti, angolo di pressione 20°. Il carico di rottura per modulo è un valore tipico. Sotto 17 denti il pignone è sempre considerato sottotagliato. Usura e durata con gioco sbagliato sono approssimate.
+
+**Ruote di frizione:** aderenza e carico per millimetro dei rivestimenti sono valori tipici. Non si calcola il riscaldamento.
+
+**Trazione, compressione, taglio:** colonnine corte, senza carico di punta. Fori e filetti non indeboliscono il pezzo. La durata con grado di sicurezza basso è approssimata.
+
+**Flessione e torsione:** braccio e gambo sono calcolati separati. Le deformazioni sullo schermo sono ingrandite. La durata con grado di sicurezza basso è approssimata.
 
 **Cuscinetti:** solo radiali rigidi a sfere. I fattori e e Y sono fissi per ogni incarico. I coefficienti C sono valori tipici: per un lavoro vero si usa il catalogo del costruttore. Lo sporco, l’acqua e un montaggio sbagliato riducono la durata con un fattore scelto per la simulazione.
 

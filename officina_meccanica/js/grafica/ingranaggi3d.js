@@ -1,0 +1,41 @@
+// Riduttore aperto: pignone sul motore, ruota sul supporto scorrevole, tamburo con il carico. Denti a evolvente veri. Quote in mm dalla fisica.
+import { THREE, mat, scatola, cilindro, vuota, tela } from './utili.js';
+const V2 = (x, y) => new THREE.Vector2(x, y);
+export const YA = 1.04, XP = -.20, ZR = .10, PIANO = .78;
+const lucido = new THREE.MeshStandardMaterial({ color: 0x9aa3a7, metalness: .85, roughness: .34 }), scuroM = new THREE.MeshStandardMaterial({ color: 0x5e676b, metalness: .8, roughness: .45 }), frattura = new THREE.MeshStandardMaterial({ color: 0x4a3a32, metalness: .3, roughness: .95 });
+// contorno di una ruota: un dente centrato sull'angolo 0. rotto = indice del dente che manca
+export function contorno(m, z, rotto = -1) {
+  const r = m * z / 2, a0 = 20 * Math.PI / 180, rb = r * Math.cos(a0), ra = r + m, rf = r - 1.25 * m, inv = a => Math.tan(a) - a, mezzo = Math.PI / (2 * z) - .012 / z + inv(a0), P = [];
+  const ang = q => mezzo - inv(Math.acos(Math.min(1, rb / Math.max(q, rb)))), n = z > 60 ? 4 : 6, ri = Math.max(rf, Math.min(rb, r)), L = []; for (let k = 0; k <= n; k++) { const q = ri + (ra - ri) * k / n; L.push([q, Math.max(.0008, ang(q))]); }
+  for (let i = 0; i < z; i++) { const c = i * 2 * Math.PI / z, passo = Math.PI / z, add = (q, a) => P.push([q * Math.cos(c + a), q * Math.sin(c + a)]); add(rf, -passo); add(rf, -Math.min(passo * .92, L[0][1] + .10 * passo)); if (i === rotto) { add(rf + m * .55, -L[0][1] * .9); add(rf + m * .25, 0); add(rf + m * .7, L[0][1] * .8); } else { for (const [q, a] of L) add(q, -a); for (const [q, a] of [...L].reverse()) add(q, a); } add(rf, Math.min(passo * .92, L[0][1] + .10 * passo)); } return P;
+}
+function ruota(p, m, z, b, { rotto = -1, foro = 12, materiale = lucido } = {}) { // asse z, centro nell'origine
+  const s = new THREE.Shape(contorno(m, z, rotto).map(q => V2(q[0] / 1000, q[1] / 1000))), r = m * z / 2, g = new THREE.Group(), buco = (x, y, q) => { const h = new THREE.Path(); h.absarc(x / 1000, y / 1000, q / 1000, 0, Math.PI * 2, true); s.holes.push(h); };
+  if (r > 60) { const rr = (r * .82 + foro * 1.9) / 2, q = Math.min(r * .18, (r * .82 - foro * 1.9) * .42); for (let i = 0; i < 6; i++) buco(rr * Math.cos(i * 1.0472 + .5), rr * Math.sin(i * 1.0472 + .5), q); } const o = new THREE.Mesh(new THREE.ExtrudeGeometry(s, { depth: b / 1000, bevelEnabled: false, curveSegments: 20 }), [materiale, scuroM]); o.position.z = -b / 2000; o.castShadow = o.receiveShadow = true; g.add(o);
+  if (r > 45) cilindro(g, scuroM, foro * 1.75 / 1000, b / 1000 * 1.25, 0, 0, 0, 'z'); cilindro(g, mat.acciaio, foro / 1000, b / 1000 + .05, 0, 0, 0, 'z'); const l = Math.min(.022, r * .0003); scatola(g, mat.giallo, l, .004, .001, (r - 1.25 * m) / 1000 - l * .7, 0, b / 2000 + .0008, 0); p.add(g); return g;
+}
+export class Riduttore {
+  constructor(s) {
+    const g = this.g = new THREE.Group(); s.add(g); const t = mat.telaio; scatola(g, t, 1.5, .05, .62, .06, PIANO - .025, -.1); scatola(g, mat.scuro, 1.48, .006, .6, .06, PIANO + .001, -.1, 0); for (const x of [-.62, .74]) for (const z of [-.36, .16]) { scatola(g, t, .06, PIANO - .05, .06, x, (PIANO - .05) / 2, z); scatola(g, mat.scuro, .1, .012, .1, x, .006, z); } scatola(g, t, 1.36, .05, .05, .06, .2, -.36);
+    // motore e supporto fisso del pignone
+    const z0 = -.24; cilindro(g, t, .085, .24, XP, YA, z0, 'z', .085, 40); for (let i = 0; i < 16; i++) { const a = i / 16 * 6.283, o = scatola(g, t, .005, .014, .2, XP + .09 * Math.sin(a), YA + .09 * Math.cos(a), z0, 0); o.rotation.z = -a; } cilindro(g, mat.scuro, .092, .03, XP, YA, z0 - .13, 'z', .092, 40); scatola(g, t, .16, YA - PIANO - .08, .16, XP, (YA + PIANO) / 2 - .04, z0); scatola(g, mat.zinco, .09, .045, .1, XP, YA + .11, z0); cilindro(g, mat.acciaio, .012, .22, XP, YA, 0, 'z'); this.supporto(g, XP);
+    // guida e supporto scorrevole
+    for (const z of [-.13, .0]) scatola(g, mat.acciaio, .56, .02, .025, .08, PIANO + .013, z, .003); this.sup = new THREE.Group(); g.add(this.sup); this.supporto(this.sup, 0); scatola(this.sup, mat.zinco, .13, .02, .2, 0, PIANO + .033, -.06); cilindro(this.sup, mat.acciaio, .012, .42, 0, YA, -.1, 'z');
+    // tamburo, fune e carico
+    const T = this.tam = new THREE.Group(); T.position.set(0, YA, -.28); this.sup.add(T); cilindro(T, mat.ghisa, .06, .1, 0, 0, 0, 'z', .06, 40); for (const z of [-.055, .055]) cilindro(T, t, .085, .01, 0, 0, z, 'z', .085, 40); for (let i = 0; i < 8; i++) { const o = new THREE.Mesh(new THREE.TorusGeometry(.061, .0045, 8, 40), mat.zinco); o.position.z = -.042 + i * .012; T.add(o); } scatola(T, mat.giallo, .006, .02, .002, 0, .07, .061, 0);
+    scatola(g, t, .06, 1.95, .06, .92, .975, -.42); scatola(g, t, .7, .06, .06, .62, 1.93, -.42); scatola(g, t, .05, .05, .16, .60, 1.93, -.34); this.pul = cilindro(g, mat.ghisa, .05, .03, .60, 1.86, -.28, 'z', .05, 32); this.fune1 = cilindro(g, mat.zinco, .004, 1, 0, 0, 0); this.fune2 = cilindro(g, mat.zinco, .004, 1, 0, 0, 0);
+    this.car = new THREE.Group(); g.add(this.car); scatola(this.car, mat.legno, .2, .18, .2, 0, 0, 0); for (const y of [-.08, .08]) scatola(this.car, mat.scuro, .206, .016, .206, 0, y, 0, .002); cilindro(this.car, mat.acciaio, .01, .06, 0, .12, 0);
+    // comparatore a base magnetica
+    const c = this.comp = new THREE.Group(); g.add(c); cilindro(c, mat.scuro, .028, .012, 0, 0, 0, 'z', .028, 36); this.quad = new THREE.Mesh(new THREE.CircleGeometry(.025, 36), new THREE.MeshStandardMaterial({ map: tela(256, 256, (x, w) => { x.fillStyle = '#eef0ec'; x.fillRect(0, 0, w, w); x.translate(128, 128); x.strokeStyle = '#1d2022'; for (let i = 0; i < 50; i++) { x.lineWidth = i % 5 ? 2 : 5; x.beginPath(); x.moveTo(0, -112); x.lineTo(0, i % 5 ? -98 : -86); x.stroke(); x.rotate(Math.PI / 25); } }), roughness: .5 })); this.quad.position.z = .0066; c.add(this.quad); this.lan = new THREE.Group(); this.lan.position.z = .0075; c.add(this.lan); scatola(this.lan, mat.rosso, .0014, .02, .0006, 0, .009, 0, 0); cilindro(c, mat.acciaio, .004, .05, 0, -.045, 0); c.visible = false;
+    this.ruote = new THREE.Group(); g.add(this.ruote); this.pez = new THREE.Group(); g.add(this.pez);
+  }
+  supporto(p, x) { cilindro(p, mat.ghisa, .034, .04, x, YA, -.05, 'z', .034, 36); scatola(p, mat.ghisa, .07, YA - PIANO - .04, .04, x, (YA + PIANO) / 2, -.05); cilindro(p, mat.giallo, .005, .02, x, YA + .04, -.05); }
+  monta({ m, z1, z2 }, { rP = -1, rR = -1 } = {}) { vuota(this.ruote); const b = 10 * m; this.c = { m, z1, z2 }; this.b = b; this.p1 = ruota(this.ruote, m, z1, b + 4, { rotto: rP }); this.p2 = ruota(this.ruote, m, z2, b, { rotto: rR }); vuota(this.pez); const w = m / 1000; this.dente = scatola(this.pez, lucido, w * 1.5, w * 2.1, b / 1000, 0, 0, 0, .001); this.dente.visible = false; }
+  // st: { A mm, a1, sfasa (passi della ruota), scossa (mm sulla primitiva), alto 0..1, cade, comp, rottoA }
+  posa(st) {
+    const { m, z1, z2 } = this.c, A = st.A / 1000, X2 = XP + A, a1 = st.a1 || 0; this.p1.position.set(XP, YA, ZR); this.p2.position.set(X2, YA, ZR); this.p1.rotation.z = -a1; const a2 = a1 * z1 / z2 + Math.PI + Math.PI / z2 + (st.sfasa || 0) * 2 * Math.PI / z2 + (st.scossa || 0) / (m * z2 / 2); this.p2.rotation.z = a2; this.sup.position.x = X2; this.tam.rotation.z = a2;
+    const y = .32 + .95 * (st.alto || 0), cad = st.cade ? Math.max(.1, y - 1.4 * st.cade ** 2) : y; this.car.position.set(.65, cad, -.28); this.pul.rotation.y = a2; const fra = (o, a, b) => { o.position.set((a[0] + b[0]) / 2, (a[1] + b[1]) / 2, -.28); const d = new THREE.Vector3(b[0] - a[0], b[1] - a[1], 0); o.scale.y = d.length(); o.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), d.normalize()); }; fra(this.fune1, [X2 + .02, YA + .058], [.555, 1.875]); fra(this.fune2, [.65, 1.86], [.65, cad + .14]);
+    const rx = X2 + m * z2 / 2000 * .55, ry = YA + m * z2 / 2000 * .82; this.comp.visible = !!st.comp; if (st.comp) { this.comp.position.set(rx + .03, ry + .085, ZR + this.b / 2000 + .02); this.lan.rotation.z = -(st.scossa || 0) * 12; }
+    this.dente.visible = !!st.cade; if (st.cade) this.dente.position.set(XP + m * z1 / 2000 + .02 + .06 * st.cade, Math.max(PIANO + .008, YA - .5 * st.cade ** 2), ZR + .03 * st.cade); this.contatto = new THREE.Vector3(XP + m * z1 / 2000, YA, ZR + this.b / 2000);
+  }
+}

@@ -6,6 +6,10 @@ Simulazioni di officina per Tecnologie meccaniche e applicazioni.
 - [L’albero con puleggia](officina_meccanica/albero.html): flessione e torsione insieme, fatica
 - [Il cuscinetto che canta](officina_meccanica/cuscinetti.html): reazioni, durata, scelta e montaggio
 - [La cinghia che fischia](officina_meccanica/cinghie.html): pulegge, cinghie trapezoidali e tensione
+- [Il riduttore che perde un dente](officina_meccanica/ingranaggi.html): modulo, denti, forza sul dente, gioco
+- [La ruota che scivola](officina_meccanica/frizione.html): aderenza, forza premente, pressione
+- [Il pezzo che cede](officina_meccanica/trazione.html): prova di trazione, trazione, compressione, taglio
+- [La chiave che si torce](officina_meccanica/flessione.html): momento, flessione, torsione
 
 ## Decidere che cosa vedono gli studenti
 Tutto dalla pagina `docente.html`: si spuntano le lezioni e si manda il link (o il QR). La scelta è scritta nel link, quindi non serve toccare GitHub. Chi apre il sito senza link vede l’elenco di `lezioni-visibili.json`, di solito vuoto.

@@ -1,0 +1,32 @@
+// Chiave a braccio su un dado da banco: il braccio si flette, il gambo si torce. Quote in mm dalla fisica, deformazioni ingrandite.
+import { THREE, mat, scatola, cilindro, anello, vuota } from './utili.js';
+import { coloreSforzo } from './gru3d.js';
+import { DATI as D } from '../missioni/flessione-dati.js';
+export const PIANO = .78, XC = -.34, ZC = -.02, Y0 = PIANO + .055, HG = D.gambo / 1000, YB = Y0 + HG + .03;
+export class Chiave {
+  constructor(s) {
+    const g = this.g = new THREE.Group(); s.add(g); const t = mat.telaio; scatola(g, t, 1.62, .05, .72, 0, PIANO - .025, 0); scatola(g, mat.scuro, 1.6, .006, .7, 0, PIANO + .001, 0, 0); for (const x of [-.72, .72]) for (const z of [-.28, .28]) { scatola(g, t, .06, PIANO - .05, .06, x, (PIANO - .05) / 2, z); scatola(g, mat.scuro, .1, .012, .1, x, .006, z); } scatola(g, t, 1.44, .05, .05, 0, .2, -.28);
+    scatola(g, mat.ghisa, .20, .03, .20, XC, PIANO + .018, ZC); this.dado = cilindro(g, mat.zinco, .024, .024, XC, PIANO + .043, ZC, 'y', .024, 6); for (const [a, b] of [[-1, -1], [1, -1], [-1, 1], [1, 1]]) cilindro(g, mat.zinco, .009, .01, XC + a * .08, PIANO + .036, ZC + b * .08, 'y', .009, 6);
+    // cavalletto che guida il gambo
+    for (const z of [-1, 1]) scatola(g, t, .022, HG - .03, .022, XC - .05, Y0 + (HG - .03) / 2 - .02, ZC + z * .055); scatola(g, t, .03, .018, .14, XC - .05, Y0 + HG - .045, ZC); this.an = new THREE.Group(); g.add(this.an);
+    this.ch = new THREE.Group(); this.ch.position.set(XC, 0, ZC); g.add(this.ch); this.mg = new THREE.MeshStandardMaterial({ vertexColors: true, metalness: .75, roughness: .34 }); this.mb = this.mg.clone(); this.oro = mat.giallo;
+    // settore graduato sul piano
+    for (let i = -4; i <= 4; i++) { const a = i * .12, l = i % 2 ? .02 : .034, o = scatola(g, mat.giallo, l, .001, .003, XC + (.40) * Math.cos(a), PIANO + .0045, ZC + .40 * Math.sin(a), 0); o.rotation.y = -a; }
+  }
+  monta(c) {
+    this.c = c; vuota(this.ch); vuota(this.an); const [b, h] = D.bracci[c.br], r = c.d / 2000, L = c.L / 1000; anello(this.an, mat.ghisa, r + .008, .007, XC, Y0 + HG - .045, ZC, 'y', 32); scatola(this.an, mat.ghisa, .03, .014, .02, XC - .032 - r * .3, Y0 + HG - .045, ZC, .003);
+    this.gam = new THREE.Mesh(new THREE.CylinderGeometry(r, r, HG + .03, 36, 30), this.mg); this.gam.position.y = Y0 + (HG + .03) / 2; this.gam.castShadow = true; this.ch.add(this.gam); this.gam.geometry.setAttribute('color', new THREE.BufferAttribute(new Float32Array(this.gam.geometry.attributes.position.count * 3), 3)); this.g0 = this.gam.geometry.attributes.position.array.slice();
+    this.riga = new THREE.Mesh(new THREE.PlaneGeometry(.001, HG, 1, 40), new THREE.MeshStandardMaterial({ color: 0xe8c23a, roughness: .7, side: THREE.DoubleSide })); this.ch.add(this.riga); this.bus = cilindro(this.ch, mat.scuro, .030, .032, 0, PIANO + .046, 0, 'y', .030, 30);
+    const G = new THREE.BoxGeometry(L, b / 1000, h / 1000, 40, 1, 6); G.translate(L / 2, 0, 0); G.setAttribute('color', new THREE.BufferAttribute(new Float32Array(G.attributes.position.count * 3), 3)); this.br = new THREE.Mesh(G, this.mb); this.br.position.y = YB; this.br.castShadow = this.br.receiveShadow = true; this.br.frustumCulled = false; this.b0 = G.attributes.position.array.slice(); this.ch.add(this.br); this.moz = cilindro(this.ch, mat.scuro, Math.max(r + .008, h / 2000 * .9), Math.max(.03, b / 1000 + .008), 0, YB, 0, 'y'); const ri = Math.max(.017, Math.hypot(b, h) / 2000 + .002); this.imp = cilindro(this.ch, mat.rosso, ri, .125, L - .06, YB, 0, 'x', ri, 28); this.b = b; this.h = h; this.chiave = '';
+  }
+  // st: { ang (rad), m 0..1, Kf, Kt, cede, esito, forze }
+  posa(st) {
+    const { c } = this, L = c.L / 1000, r = c.d / 2000, m = st.m || 0, q = st.cede || 0, ch = [m.toFixed(3), q.toFixed(3), st.esito, st.forze, (st.ang || 0).toFixed(4)].join(); if (ch === this.chiave) return; this.chiave = ch; const tw = .22 * m * Math.min(1, 3 / st.Kt) + (st.esito === 'torta' ? 2.6 * q : 0), el = .045 * L * m * Math.min(1.4, 3 / st.Kf), pl = st.esito === 'piegata' ? q : 0, col = new THREE.Color(), base = new THREE.Color(0xb4bcc0);
+    this.ch.rotation.y = -(st.ang || 0); this.dado.rotation.y = -(st.ang || 0) - tw * 0; const f = y => tw * (1 - y); // torsione: in basso il gambo resta indietro
+    const P = this.gam.geometry.attributes.position, A = this.g0, H = HG + .03, K = this.gam.geometry.attributes.color; for (let i = 0; i < P.count; i++) { const x = A[i * 3], y = A[i * 3 + 1], z = A[i * 3 + 2], a = f(y / H + .5), co = Math.cos(a), s = Math.sin(a); P.setXYZ(i, x * co + z * s, y, -x * s + z * co); if (st.forze) coloreSforzo(Math.min(1, m * 3 / st.Kt * .8 * Math.hypot(x, z) / r), col); else col.copy(base); K.setXYZ(i, col.r, col.g, col.b); } P.needsUpdate = K.needsUpdate = true; this.gam.geometry.computeVertexNormals();
+    const R = this.riga.geometry.attributes.position; for (let i = 0; i <= 40; i++) { const y = 1 - i / 40, a = f((y * HG) / H) - .9; for (const k of [0, 1]) { const w = a + (k ? 1 : -1) * .0022 / r; R.setXYZ(i * 2 + k, (r + .0005) * Math.cos(w), Y0 + y * HG, -(r + .0005) * Math.sin(w)); } } R.needsUpdate = true; this.riga.geometry.computeVertexNormals(); this.riga.geometry.computeBoundingSphere();
+    // braccio: linea elastica più la piega permanente vicino al dado
+    const def = x => { const u = x / L, e = el * u * u * (3 - u) / 2, x0 = .05, p = pl * .62; const k = Math.max(0, x - x0); return [e + Math.sin(p * Math.min(1, k / .05)) * k, x0 + (x - x0) * Math.cos(p * Math.min(1, k / .05))]; }, Q = this.br.geometry.attributes.position, B = this.b0, J = this.br.geometry.attributes.color; for (let i = 0; i < Q.count; i++) { const x = B[i * 3], z = B[i * 3 + 2], [dz, xx] = x > .05 ? def(x) : [def(x)[0], x], pen = (def(Math.min(L, x + .002))[0] - def(Math.max(0, x - .002))[0]) / .004; Q.setXYZ(i, xx - z * pen * .9, B[i * 3 + 1], z + dz); if (st.forze) coloreSforzo(Math.min(1, m * 3 / st.Kf * .8 * (1 - x / L) * Math.abs(z) / (this.h / 2000)), col); else col.copy(base); J.setXYZ(i, col.r, col.g, col.b); } Q.needsUpdate = J.needsUpdate = true; this.br.geometry.computeVertexNormals();
+    const [z1, x1] = def(L - .06), [z2, x2] = def(L - .05); this.imp.position.set(x1, YB, z1); this.imp.rotation.set(0, -Math.atan2(z2 - z1, x2 - x1), -Math.PI / 2, 'YXZ'); this.ch.updateMatrixWorld(true); this.mano = this.ch.localToWorld(new THREE.Vector3(x1, YB + .022, z1)); this.dirF = new THREE.Vector3(-Math.sin(st.ang || 0), 0, Math.cos(st.ang || 0));
+  }
+}
