@@ -35,12 +35,11 @@ export const aperte = t => leggi(t).filter(x => x.dal <= oggi()).map(x => x.id);
 const ricorda = { leggi() { try { return localStorage.getItem('off.scelta'); } catch { return null; } }, scrivi(t) { try { localStorage.setItem('off.scelta', t); } catch { /* niente memoria: resta il link */ } } };
 // Testo della scelta: dal link, altrimenti dall'ultimo link aperto su questo dispositivo.
 export const scelta = () => { if (Q.has('lezioni')) { const t = scrivi(leggi(Q.get('lezioni'))); if (t && !Q.has('anteprima')) ricorda.scrivi(t); return t; } return ricorda.leggi(); };
-export async function visibili() {
-  const t = scelta(); if (t !== null) return aperte(t);                                          // senza link vale l'elenco di base, di solito vuoto
-  try { const r = await fetch(new URL('../../lezioni-visibili.json', import.meta.url).href + '?t=' + Date.now(), { cache: 'no-store' }); return ((await r.json()).visibili || []).filter(noto); } catch { return []; }
-}
+// Regola fissa: senza link si vedono tutte le lezioni, anche quelle aggiunte in futuro a LEZIONI. Con un link, solo quelle scelte e già aperte.
+export async function visibili() { const t = scelta(); return t === null ? LEZIONI.map(l => l.id) : aperte(t); }
 // Una missione si apre se è fra quelle visibili, oppure da un link del docente o di una sfida.
 export async function consenti(id) {
+  import('./segnala.js').then(m => m.pulsanteSegnala(id));                                       // «Segnala» c'è sempre, anche in verifica
   if (Q.has('incarico') || Q.has('sfida') || Q.has('docente')) return true; if ((await visibili()).includes(id)) return true;
   document.body.innerHTML = '<main style="max-width:460px;margin:18vh auto;padding:0 20px"><h1 style="font-size:23px;margin:0 0 8px">Questa lezione non è ancora aperta</h1><p style="color:#b3babc">Usa l’ultimo link che ti ha mandato il docente.</p><p><a style="color:#f29a2e" href="../">Vai alle lezioni aperte</a></p></main>'; return false;
 }

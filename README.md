@@ -28,17 +28,14 @@ Simulazioni di officina per Tecnologie meccaniche e applicazioni.
 - [Il motore che batte](officina_meccanica/motori.html): cicli Otto e Diesel, compressione, anticipo
 - [La turbina che si rovina](officina_meccanica/vapore.html): vapore, ciclo Rankine, condensatore
 
-## Decidere che cosa vedono gli studenti
-Tutto dalla pagina `docente.html?docente`: si spuntano le lezioni e si manda il link (o il QR). La scelta è scritta nel link, quindi non serve toccare GitHub. Chi apre il sito senza link vede l’elenco di `lezioni-visibili.json`, di solito vuoto.
+## Che cosa vede chi apre il sito
+- Senza link: tutte le lezioni. Una lezione nuova compare da sola appena è aggiunta all’elenco in `officina_meccanica/js/accesso.js`.
+- Con un link `?lezioni=...`: solo le lezioni scelte lì, dalla data di apertura indicata. Il dispositivo ricorda l’ultimo link.
+- I link `?incarico=` e `?sfida=` aprono direttamente quella prova.
 
-## Vista studente e vista docente
-**Regola fissa, da rispettare in ogni modifica:** l’area docente si apre solo se l’indirizzo contiene `?docente`.
+Regola fissa, da rispettare in ogni modifica: le pagine degli studenti e questo README non contengono rimandi ad altre viste.
 
-- Indirizzo del docente: `https://alessandrosevieri.github.io/Lezioni_TMA/docente.html?docente`
-- Il pulsante «Area docente» nella pagina iniziale compare solo con `?docente`.
-- Senza `?docente`, `docente.html` porta alla vista studente, anche se il browser ricorda le classi del docente.
-- I link per gli studenti (`?lezioni=`, `?incarico=`, `?sfida=`) non contengono mai `?docente`.
-
-Non è una password: chi conosce l’indirizzo entra. I file con le soluzioni non sono nel sito.
+## Segnalare un problema
+Il pulsante ⚑ è sempre presente, anche durante un compito. La segnalazione allega da sola lezione, dati e conti, senza nomi, e resta sul dispositivo finché non viene consegnata con un QR o un link. Quelle fatte durante un compito restano separate dalle altre. Nessun dato passa da un server.
 
 Per pubblicare: *Settings → Pages → Deploy from a branch*, ramo `main`, cartella `/ (root)`.

@@ -1,5 +1,6 @@
 // Regole del punteggio, uguali per tutte le missioni. Si penalizza chi prova a caso, non chi sbaglia una volta.
 import { num } from './blocco.js';
+import { riquadroFinale } from './segnala.js';
 export const REGOLE = {
   sicurezza: 20, costo: 15, peso: 15, prove: 20, calcoli: 30,      // punti massimi: fanno 100
   conto: 2,       // ogni risultato sbagliato dopo il primo nello stesso conto (in verifica anche il primo)
@@ -25,5 +26,5 @@ export function regole(ver) { return `<h2>Come si fanno i punti</h2><p>Il massim
 // Schermata finale della verifica, da mostrare al docente
 export function esitoVerifica(S, fatto, ind) {
   const p = S.pen || nuove(), riga = (a, b) => `<tr><td>${a}</td><td class="n">${b}</td></tr>`, pt = fatto ? ind.totale : ind?.parziale ?? 0;
-  return `<div class="resp ${fatto ? 'bene' : ''}"><b>Verifica finita.</b> Mostra questa schermata al docente.</div><div class="indice"><b>${pt}</b><span class="tenue">punti su 100</span></div>${ind?.voci ? (fatto ? `<p class="tenue">${elenco(ind.voci)}</p>` : '<p class="tenue">Il lavoro non è riuscito: contano solo i calcoli.</p>') : ''}<table>${riga('Incarico', S.n)}${riga('Collaudi usati', S.prove + ' su ' + S.provMax)}${riga('Rotture', S.rotture)}${riga('Risultati sbagliati', p.conti)}${riga('Formule sbagliate', p.formule)}${riga('Aiuti', p.aiuti)}${riga('Tempo', num(Math.max(1, S.tempo / 60)) + ' min')}</table>`;
+  return `<div class="resp ${fatto ? 'bene' : ''}"><b>Verifica finita.</b> Mostra questa schermata al docente.</div>${riquadroFinale()}<div class="indice"><b>${pt}</b><span class="tenue">punti su 100</span></div>${ind?.voci ? (fatto ? `<p class="tenue">${elenco(ind.voci)}</p>` : '<p class="tenue">Il lavoro non è riuscito: contano solo i calcoli.</p>') : ''}<table>${riga('Incarico', S.n)}${riga('Collaudi usati', S.prove + ' su ' + S.provMax)}${riga('Rotture', S.rotture)}${riga('Risultati sbagliati', p.conti)}${riga('Formule sbagliate', p.formule)}${riga('Aiuti', p.aiuti)}${riga('Tempo', num(Math.max(1, S.tempo / 60)) + ' min')}</table>`;
 }
