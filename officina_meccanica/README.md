@@ -27,7 +27,7 @@ Simulazioni di officina per la classe terza. Missioni:
 - `cuscinetti.html`: i cuscinetti
 - `cinghie.html`: le cinghie
 - `ingranaggi.html`, `frizione.html`, `trazione.html`, `flessione.html`, `pneumatica.html`, `paranco.html`, `martinetto.html`, `puntone.html`, `bronzina.html`, `guarnizioni.html`, `catena.html`, `riduttore.html`, `fresatura.html`, `rettifica.html`, `cicli.html`: le altre
-- `../docente.html`: lezioni visibili e prove
+- `../docente.html?docente`: lezioni visibili e prove
 
 ## Pubblicare con GitHub Pages
 Le istruzioni sono nel README principale del repository.

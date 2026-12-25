@@ -23,6 +23,16 @@ Simulazioni di officina per Tecnologie meccaniche e applicazioni.
 - [Il ciclo che si blocca](officina_meccanica/cicli.html): cicli pneumatici, segnali bloccanti, cascata, PLC
 
 ## Decidere che cosa vedono gli studenti
-Tutto dalla pagina `docente.html`: si spuntano le lezioni e si manda il link (o il QR). La scelta è scritta nel link, quindi non serve toccare GitHub. Chi apre il sito senza link vede l’elenco di `lezioni-visibili.json`, di solito vuoto.
+Tutto dalla pagina `docente.html?docente`: si spuntano le lezioni e si manda il link (o il QR). La scelta è scritta nel link, quindi non serve toccare GitHub. Chi apre il sito senza link vede l’elenco di `lezioni-visibili.json`, di solito vuoto.
+
+## Vista studente e vista docente
+**Regola fissa, da rispettare in ogni modifica:** l’area docente si apre solo se l’indirizzo contiene `?docente`.
+
+- Indirizzo del docente: `https://alessandrosevieri.github.io/Lezioni_TMA/docente.html?docente`
+- Il pulsante «Area docente» nella pagina iniziale compare solo con `?docente`.
+- Senza `?docente`, `docente.html` porta alla vista studente, anche se il browser ricorda le classi del docente.
+- I link per gli studenti (`?lezioni=`, `?incarico=`, `?sfida=`) non contengono mai `?docente`.
+
+Non è una password: chi conosce l’indirizzo entra. I file con le soluzioni non sono nel sito.
 
 Per pubblicare: *Settings → Pages → Deploy from a branch*, ramo `main`, cartella `/ (root)`.

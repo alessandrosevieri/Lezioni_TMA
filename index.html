@@ -6,5 +6,6 @@
 import { LEZIONI, visibili, scelta } from './officina_meccanica/js/accesso.js';
 import { perGruppo } from './officina_meccanica/js/programma.js';
 const v = await visibili(), q = new URLSearchParams(location.search), coda = q.has('lezioni') ? '?lezioni=' + scelta() + (q.has('anteprima') ? '&anteprima' : '') : '', e = document.querySelector('#elenco');
+if (q.has('docente')) document.querySelector('main').insertAdjacentHTML('beforeend', '<a id="area" href="docente.html?docente"><b>Area docente</b><span>Lezioni visibili, prove e verifiche.</span></a>'); // solo con ?docente
 e.innerHTML = perGruppo(LEZIONI.filter(l => v.includes(l.id))).map(g => `<h2>${g.t}</h2>` + g.lez.map(l => `<a href="${l.url.replace('index.html', '')}${coda}"><b>${l.titolo}</b><span>${l.sotto}<br>${l.temi}.</span><br><i>Entra in officina</i></a>`).join('')).join('') || `<p id="vuoto">${scelta() ? 'Per ora non ci sono lezioni aperte. Torna quando lo dice il docente.' : 'Apri il link, o inquadra il QR, che ti ha dato il docente.'}</p>`;
 </script></body></html>
