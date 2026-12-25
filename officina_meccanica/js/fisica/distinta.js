@@ -1,0 +1,24 @@
+// Distinta base di un carrello da officina: viti e ruote su due livelli, scorte, confezioni, consegna.
+import { DATI as D } from '../missioni/distinta-dati.js';
+import { fabbrica } from './kit.js';
+export const FOR = Object.keys(D.fornitori), perCarrello = i => i.rip * i.vr + 4 * i.vs;
+export const F = fabbrica({
+  campi: () => ({ conf: D.confezioni, ruote: D.ruote, forn: FOR }), durata: 7, lenti: ['caro'], quando: { tardi: .12, viti: .8, ruote: .8, albero: .3 }, troppi: .3,
+  genera: r => { const n = r.intero(6, 14), rip = r.intero(2, 4), vr = r.scegli([4, 6]), vs = 4, lotto = r.scegli([50, 100]), vc = rip * vr + 4 * vs, gv = r.intero(1, 6) * 10 + r.intero(0, 9), gr = r.intero(1, 5) * 2, net = n * vc - gv; if (net < lotto * .8 || Math.ceil(net / lotto) > 9) return null; return { n, rip, vr, vs, lotto, gv, gr, gg: Math.ceil(n / D.algiorno) + r.scegli([3, 5, 10, 11]), bud: 1e9 }; },
+  calcola(i, c) { const f = D.fornitori[c.forn], vc = perCarrello(i), hv = i.gv + c.conf * i.lotto, hr = i.gr + c.ruote; return { vc, lordo: i.n * vc, netto: i.n * vc - i.gv, nr: 4 * i.n - i.gr, hv, hr, maxV: Math.floor(hv / vc), maxR: Math.floor(hr / 4), arrivo: f.gg, part: i.gg - Math.ceil(i.n / D.algiorno), costo: (c.conf * i.lotto * D.vite + c.ruote * D.ruota) * f.k, peso: c.ruote * .62 + c.conf * i.lotto * .012 }; },
+  esami: [['tardi', v => v.arrivo <= v.part], ['ruote', v => v.maxR >= v.lordo / v.vc - 1e-9], ['viti', v => v.hv >= v.lordo], ['caro', (v, i) => v.costo <= i.bud]],
+  rifinisci(i, s) { i.bud = Math.ceil(Math.min(...s.map(x => x.costo)) * 1.16 / 5) * 5 + 5; },
+  guasti: { viti: (i, b) => ({ ...b, conf: Math.max(1, Math.ceil((i.n * i.rip * i.vr - i.gv) / i.lotto)) }), ruote: (i, b, r) => ({ ...b, ruote: Math.max(4, b.ruote - 4 * r.intero(2, 4)) }) },
+  banco: [{ id: 'albero', inizio: () => null, buono: () => [0, 0], alto: 'albero' }],
+  riassunto: i => `${i.n} carrelli da officina con ${i.rip} ripiani, pronti in ${i.gg} giorni, al massimo ${i.bud} € di viti e ruote.`
+});
+export function passi(i) {
+  const vc = perCarrello(i), L = i.n * vc, N = L - i.gv;
+  return [
+    { id: 'vc', nome: 'Viti per un carrello', serve: 'Somma tutti i posti della distinta dove ci sono viti.', un: ['viti'], sim: 'v', formule: [{ t: 'v = ripiani · v_r + 4 · v_s', ok: 1 }, { t: 'v = ripiani · v_r', no: 'Dimentichi le viti delle ruote, un livello sotto.' }, { t: 'v = ripiani + v_r + 4 + v_s', no: 'I coefficienti si moltiplicano scendendo di livello.' }], slot: [['ripiani', 'rip', 'Quanti ripiani ha un carrello?'], ['v_r', 'vr', 'v_r sono le viti di un ripiano.'], ['v_s', 'vs', 'v_s sono le viti di una ruota.']], tol: .001, val: () => vc, alt: () => [[i.rip * i.vr, 'Mancano le viti delle ruote.'], [i.rip * i.vr + i.vs, 'Le ruote sono 4, non una.']] },
+    { id: 'L', nome: 'Fabbisogno lordo di viti', serve: 'Per tutti i carrelli dell’ordine.', un: ['viti'], sim: 'L', formule: [{ t: 'L = n · v', ok: 1 }, { t: 'L = n · v − giacenza', no: 'Questo è il netto: prima serve il lordo.' }, { t: 'L = v / n', no: 'Più carrelli, più viti.' }], slot: [['n', 'n', 'n sono i carrelli ordinati.'], ['v', 'vc', 'Servono le viti di un carrello.']], tol: .001, val: () => L, alt: () => [[N, 'Questo è già il netto.']] },
+    { id: 'N', nome: 'Fabbisogno netto di viti', serve: 'Quelle da comprare davvero.', un: ['viti'], sim: 'N', formule: [{ t: 'N = L − G', ok: 1 }, { t: 'N = L + G', no: 'Quelle in magazzino le hai già.' }, { t: 'N = G', no: 'Questa è solo la giacenza.' }], slot: [['L', 'L', 'Serve il fabbisogno lordo.'], ['G', 'gv', 'G è la giacenza di viti.']], tol: .001, val: () => N, alt: () => [[L + i.gv, 'La giacenza si toglie.']] },
+    { id: 'c', nome: 'Confezioni da ordinare', serve: `Una confezione ha ${i.lotto} viti. Solo confezioni intere.`, un: ['confezioni'], sim: 'c', formule: [{ t: 'c = N / lotto, arrotondato in su', ok: 1 }, { t: 'c = N / lotto, arrotondato in giù', no: 'Mancherebbero delle viti.' }, { t: 'c = lotto / N', no: 'Quante confezioni ci stanno nel netto?' }], slot: [['N', 'N', 'Serve il fabbisogno netto.'], ['lotto', 'lotto', 'lotto sono le viti di una confezione.']], tol: .001, val: () => Math.ceil(N / i.lotto), alt: () => [[N / i.lotto, 'Si comprano solo confezioni intere: arrotonda in su.']] },
+    { id: 'r', nome: 'Ruote da ordinare', serve: 'Quattro per carrello, meno quelle in magazzino.', un: ['ruote'], sim: 'r', formule: [{ t: 'r = 4 · n − G_r', ok: 1 }, { t: 'r = 4 · n', no: 'Togli quelle che hai già.' }, { t: 'r = n − G_r', no: 'Ogni carrello ha 4 ruote.' }], slot: [['n', 'n', 'n sono i carrelli ordinati.'], ['G_r', 'gr', 'G_r è la giacenza di ruote.']], tol: .001, val: () => 4 * i.n - i.gr, alt: () => [[4 * i.n, 'Togli le ruote in magazzino.']], poi: ['Vai a scrivere l’ordine', 'Le ruote si comprano a gruppi di 4.'] }
+  ].map(p => i.livello === 'libero' ? { ...p, formule: [], slot: [] } : p);
+}

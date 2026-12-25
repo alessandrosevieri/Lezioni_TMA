@@ -1,0 +1,3 @@
+// node test/plastica.test.mjs
+import { F, passi, calo, gonfia, campioni, MAT } from '../js/fisica/plastica.js'; import { DATI as D } from '../js/missioni/plastica-dati.js'; import { collauda } from './kit.mjs'; import { vicino, vero, fine } from './prove.mjs';
+vicino('nylon 5 mm, 60 °C in più', calo(5, 90, 60), .054); vicino('nylon in acqua, 5 mm', gonfia(5, 1.5), .15); let mal = 0; for (let n = 1; n < 400; n++) for (const c of campioni({ numero: n })) { const r = c.m / c.V, k = MAT.map(m => Math.abs(D.mat[m].ro - r)); if (k.indexOf(Math.min(...k)) !== c.a || Math.min(...k) > .02) mal++; } vero('ogni campione si riconosce dalla densità', !mal); collauda(F, passi); fine();

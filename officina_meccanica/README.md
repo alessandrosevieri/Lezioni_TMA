@@ -31,12 +31,33 @@ Simulazioni di officina per la classe terza. Missioni:
 - **Il tornio che accelera**: tornio CNC, G96 e limite dei giri, rugosità, potenza, correttore
 - **Le spine che non entrano**: istogramma, media, scarto quadratico, Gauss, registrazione della macchina
 - **Il fermo che non finisce**: diagramma di Gantt, precedenze, cammino critico, margine, PERT
+- **La pompa che si ferma sempre**: affidabilità, MTBF, parallelo, manutenzione
+- **La pressa che mangia soldi**: ciclo di vita, costi, energia, rifiuti
+- **Il carrello senza ruote**: distinta base, livelli, scorte, lotti
+- **La barriera troppo vicina**: sicurezza, tempo di arresto, ripari
+- **Il reparto che assorda**: rumore, decibel, esposizione, protezioni
+- **Il perno troppo liscio**: rugosità, finitura, lubrificazione
+- **Il perno che non entra**: tolleranze ISO, gioco, interferenza, micrometro
+- **Il bullone che si allenta**: bulloni, attrito, serraggio, antisvitamento
+- **La linguetta tranciata**: linguette, taglio, pressione, scanalati
+- **Il giunto che si strappa**: giunti, fattore di servizio, allineamento
+- **Il freno che non tiene**: freni e innesti, attrito, pressione, traferro
+- **Il cordone che si apre**: saldatura, gola, corrente, velocità
+- **La lamiera che si strappa**: rivetti, incollaggi, taglio, sezione netta
+- **L’albero che si piega**: acciai, durezza, tempra, rinvenimento
+- **La boccola che stringe**: plastiche, densità, dilatazione, scelta
+- **La mensola che cede**: forze, vincoli, equilibrio, scomposizione
+- **Il carrello che perde il carico**: moto, frenata, inerzia, attrito
+- **La punta che si spezza**: foratura, velocità di taglio, avanzamento, trucioli
+- **Il pezzo che vibra**: tornitura, forza di taglio, freccia, contropunta
+- **Il compressore che non si ferma mai**: aria compressa, compressori, perdite, essiccatori
+- **Il nastro fermo**: prova finale: forza, potenza, riduttore, aderenza, sicurezza
 
 - `index.html`: la gru
 - `albero.html`: l’albero con puleggia
 - `cuscinetti.html`: i cuscinetti
 - `cinghie.html`: le cinghie
-- `ingranaggi.html`, `frizione.html`, `trazione.html`, `flessione.html`, `pneumatica.html`, `paranco.html`, `martinetto.html`, `puntone.html`, `bronzina.html`, `guarnizioni.html`, `catena.html`, `riduttore.html`, `fresatura.html`, `rettifica.html`, `cicli.html`, `oleodinamica.html`, `calore.html`, `combustione.html`, `gas.html`, `motori.html`, `vapore.html`, `cncfresa.html`, `cnctornio.html`, `statistica.html`, `gantt.html`: le altre
+- `ingranaggi.html`, `frizione.html`, `trazione.html`, `flessione.html`, `pneumatica.html`, `paranco.html`, `martinetto.html`, `puntone.html`, `bronzina.html`, `guarnizioni.html`, `catena.html`, `riduttore.html`, `fresatura.html`, `rettifica.html`, `cicli.html`, `oleodinamica.html`, `calore.html`, `combustione.html`, `gas.html`, `motori.html`, `vapore.html`, `cncfresa.html`, `cnctornio.html`, `statistica.html`, `gantt.html`, `affidabilita.html`, `ciclovita.html`, `distinta.html`, `sicurezza.html`, `rumore.html`, `rugosita.html`, `tolleranze.html`, `viti.html`, `linguette.html`, `giunti.html`, `freni.html`, `saldatura.html`, `chiodi.html`, `metalli.html`, `plastica.html`, `forze.html`, `moto.html`, `foratura.html`, `tornitura.html`, `aria.html`, `nastro.html`: le altre
 
 ## Pubblicare con GitHub Pages
 Le istruzioni sono nel README principale del repository.

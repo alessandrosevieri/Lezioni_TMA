@@ -1,0 +1,24 @@
+// Nastro trasportatore: forza, potenza, rapporto, aderenza. N, m/s, kW.
+import { DATI as D } from '../missioni/nastro-dati.js';
+import { fabbrica } from './kit.js';
+export const TAM = Object.keys(D.tamburi), RUL = Object.keys(D.rullo), forza = (m, mu, a) => m * D.g * (mu * Math.cos(a) + Math.sin(a)), aderenza = (S, mu) => S * (Math.exp(mu * Math.PI) - 1), velocita = i => Math.PI * D.D / 1000 * D.n1 / i / 60;
+export const F = fabbrica({
+  campi: () => ({ P: D.motori, i: D.rapporti, tam: TAM, rul: RUL }), durata: 7, lenti: ['fermo', 'slitta', 'piano', 'corre', 'caro'], quando: { acceso: .02, lento: .3, teso: .25, storto: .6 }, troppi: .2,
+  genera: r => { const i0 = r.scegli([15, 20, 25, 30, 40]), v = velocita(i0); return { m: r.intero(4, 24) * 10, al: r.scegli([0, 0, 5, 8, 10, 12]), vm: Math.round(v * .88 * 100) / 100, vM: Math.round(v * 1.12 * 100) / 100, S: r.intero(3, 14) * 50, bud: 1e9 }; },
+  calcola(i, c) { const a = i.al * Math.PI / 180, F0 = forza(i.m, D.rullo[c.rul].mu, a), v = velocita(c.i), vt = (i.vm + i.vM) / 2; return { F: F0, v, n2: D.n1 / c.i, Pn: F0 * v / 1000 / D.eta, Fx: aderenza(i.S, D.tamburi[c.tam].mu), vt, iT: Math.PI * D.D / 1000 * D.n1 / 60 / vt, costo: 90 + c.P * 85 + 60 + D.tamburi[c.tam].eur + D.rullo[c.rul].eur, peso: 8 + c.P * 9 }; },
+  esami: [['fermo', (v, i, c) => c.P >= v.Pn], ['slitta', v => v.Fx >= v.F], ['piano', (v, i) => v.v >= i.vm], ['corre', (v, i) => v.v <= i.vM], ['caro', (v, i) => v.costo <= i.bud]],
+  rifinisci(i, s, r) { i.bud = Math.ceil(Math.min(...s.map(x => x.costo)) * (1.1 + r.n() * .2) / 10) * 10; },
+  guasti: { fermo: (i, b) => { const k = D.motori.indexOf(b.P); return k > 0 ? { ...b, P: D.motori[k - 1], rul: 'usati', tam: b.tam } : null; }, slitta: (i, b) => b.tam === 'gomma' ? { ...b, tam: 'liscio', P: 3 } : null, piano: (i, b) => { const k = D.rapporti.indexOf(b.i); return { ...b, P: 3, i: D.rapporti[Math.min(6, k + 2)] }; } },
+  banco: [{ id: 'leva', inizio: () => 0, buono: () => [87, 90], basso: 'acceso' }, { id: 'tenso', inizio: i => i.S * .25, buono: i => [.94 * i.S, 1.1 * i.S], basso: 'lento', alto: 'teso' }, { id: 'mira', inizio: (i, n) => (n % 2 ? -1 : 1) * (18 + i.numero % 12), buono: () => [-3, 3], basso: 'storto', alto: 'storto' }],
+  riassunto: i => `Nastro con ${i.m} kg, ${i.al ? `in salita di ${i.al}°` : 'in piano'}. Velocità da ${String(i.vm).replace('.', ',')} a ${String(i.vM).replace('.', ',')} m/s, al massimo ${i.bud} €.`
+});
+export function passi(i, c) {
+  const v = F.verifica(i, c), a = i.al * Math.PI / 180, mu = D.rullo[c.rul].mu;
+  return [
+    { id: 'F', nome: 'Forza sul nastro', serve: 'Rulli che resistono e salita da vincere.', un: ['N', 'kN'], sim: 'F', formule: [{ t: 'F = m · g · (μ_r · cos α + sen α)', ok: 1 }, { t: 'F = m · g', no: 'Il nastro non solleva tutto il peso.' }, { t: 'F = m · g · (μ_r + tan α)', no: 'Il peso si scompone con seno e coseno.' }], slot: [['m', 'm', 'm è il carico sul nastro.'], ['μ_r', 'mr', 'μ_r dipende dai rulli scelti.'], ['α', 'al', 'α è la salita.']], val: () => v.F, alt: () => i.al ? [[i.m * D.g * mu, 'Manca la parte della salita.'], [v.F / D.g, 'Manca g.']] : [[v.F / D.g, 'Manca g.']] },
+    { id: 'P', nome: 'Potenza che serve', serve: `Il nastro va a ${it(v.v, 2)} m/s con il rapporto scelto. Rendimento 0,8.`, un: ['kW', 'W'], sim: 'P', formule: [{ t: 'P = F · v / (1000 · 0,8)', ok: 1 }, { t: 'P = F · v / 1000', no: 'Manca il rendimento.' }, { t: 'P = F / (v · 1000 · 0,8)', no: 'Potenza = forza per velocità.' }], slot: [['F', 'F', 'Serve la forza sul nastro.'], ['v', 'v', 'v è la velocità del nastro.']], tol: .03, val: () => v.Pn, alt: () => [[v.Pn * D.eta, 'Manca il rendimento.']] },
+    { id: 'i', nome: 'Rapporto del riduttore', serve: `Per andare a ${it(v.vt, 2)} m/s. Tamburo Ø 0,16 m, motore a 1400 giri/min.`, un: [''], sim: 'i', formule: [{ t: 'i = n₁ · π · D / (60 · v)', ok: 1 }, { t: 'i = 60 · v / (n₁ · π · D)', no: 'Il riduttore riduce i giri: i è maggiore di 1.' }, { t: 'i = n₁ · π · D / v', no: 'I giri sono al minuto, la velocità al secondo: serve 60.' }], slot: [['v', 'vt', 'v è la velocità richiesta, a metà del campo.']], tol: .03, val: () => v.iT, alt: () => [[1 / v.iT, 'Hai diviso al contrario.']] },
+    { id: 'Fx', nome: 'Forza che il tamburo può dare', serve: 'Con mezzo giro di avvolgimento.', un: ['N', 'kN'], sim: 'F_max', formule: [{ t: 'F_max = S · (e^(μ · π) − 1)', ok: 1 }, { t: 'F_max = μ · S', no: 'Il nastro si avvolge: l’aderenza cresce con l’angolo.' }, { t: 'F_max = S · e^(μ · π)', no: 'Va tolta la tensione che c’è già.' }], slot: [['S', 'S', 'S è la tensione del nastro.'], ['μ', 'mt', 'μ dipende dal tamburo scelto.']], tol: .03, val: () => v.Fx, alt: () => [[v.Fx + i.S, 'Va tolta la tensione che c’è già.']], poi: ['Vai a controllare le scelte', 'F_max deve superare F.'] }
+  ].map(p => i.livello === 'libero' ? { ...p, formule: [], slot: [] } : p); void a;
+}
+const it = (x, d = 0) => x.toFixed(d).replace('.', ',');

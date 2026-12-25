@@ -1,0 +1,3 @@
+// node test/rugosita.test.mjs
+import { F, passi, Ra, Rt, profilo } from '../js/fisica/rugosita.js'; import { collauda } from './kit.mjs'; import { vicino, vero, fine } from './prove.mjs';
+vicino('R_a di 2, −1, 3, −4', Ra([2, -1, 3, -4]), 2.5); vicino('R_t', Rt([2, -1, 3, -4]), 7); let mx = 0, z = 0; for (let n = 1; n < 200; n++) { const i = F.incarico(n); for (const c of F.tutte(i)) { const y = profilo(i, c), v = F.verifica(i, c); mx = Math.max(mx, Math.abs(Ra(y) / v.Ra - 1)); z = Math.max(z, Math.abs(y.reduce((a, b) => a + b, 0)) / v.Ra); } } vero(`profilo coerente con R_a (scarto ${(mx * 100).toFixed(1)}%), somma quasi zero (${z.toFixed(2)})`, mx < .02 && z < .1); collauda(F, passi); fine();

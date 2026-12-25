@@ -31,6 +31,27 @@ Simulazioni di officina per Tecnologie meccaniche e applicazioni.
 - [Il tornio che accelera](officina_meccanica/cnctornio.html): tornio CNC, G96, rugosità, correttori
 - [Le spine che non entrano](officina_meccanica/statistica.html): istogramma, media, scarto quadratico, Gauss
 - [Il fermo che non finisce](officina_meccanica/gantt.html): Gantt, precedenze, cammino critico, PERT
+- [La pompa che si ferma sempre](officina_meccanica/affidabilita.html): affidabilità, MTBF, parallelo, manutenzione
+- [La pressa che mangia soldi](officina_meccanica/ciclovita.html): ciclo di vita, costi, energia, rifiuti
+- [Il carrello senza ruote](officina_meccanica/distinta.html): distinta base, livelli, scorte, lotti
+- [La barriera troppo vicina](officina_meccanica/sicurezza.html): sicurezza, tempo di arresto, ripari
+- [Il reparto che assorda](officina_meccanica/rumore.html): rumore, decibel, esposizione, protezioni
+- [Il perno troppo liscio](officina_meccanica/rugosita.html): rugosità, finitura, lubrificazione
+- [Il perno che non entra](officina_meccanica/tolleranze.html): tolleranze ISO, gioco, interferenza, micrometro
+- [Il bullone che si allenta](officina_meccanica/viti.html): bulloni, attrito, serraggio, antisvitamento
+- [La linguetta tranciata](officina_meccanica/linguette.html): linguette, taglio, pressione, scanalati
+- [Il giunto che si strappa](officina_meccanica/giunti.html): giunti, fattore di servizio, allineamento
+- [Il freno che non tiene](officina_meccanica/freni.html): freni e innesti, attrito, pressione, traferro
+- [Il cordone che si apre](officina_meccanica/saldatura.html): saldatura, gola, corrente, velocità
+- [La lamiera che si strappa](officina_meccanica/chiodi.html): rivetti, incollaggi, taglio, sezione netta
+- [L’albero che si piega](officina_meccanica/metalli.html): acciai, durezza, tempra, rinvenimento
+- [La boccola che stringe](officina_meccanica/plastica.html): plastiche, densità, dilatazione, scelta
+- [La mensola che cede](officina_meccanica/forze.html): forze, vincoli, equilibrio, scomposizione
+- [Il carrello che perde il carico](officina_meccanica/moto.html): moto, frenata, inerzia, attrito
+- [La punta che si spezza](officina_meccanica/foratura.html): foratura, velocità di taglio, avanzamento, trucioli
+- [Il pezzo che vibra](officina_meccanica/tornitura.html): tornitura, forza di taglio, freccia, contropunta
+- [Il compressore che non si ferma mai](officina_meccanica/aria.html): aria compressa, compressori, perdite, essiccatori
+- [Il nastro fermo](officina_meccanica/nastro.html): prova finale: forza, potenza, riduttore, aderenza, sicurezza
 
 ## Che cosa vede chi apre il sito
 - Senza link: tutte le lezioni. Una lezione nuova compare da sola appena è aggiunta all’elenco in `officina_meccanica/js/accesso.js`.

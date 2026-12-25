@@ -1,0 +1,3 @@
+// node test/tolleranze.test.mjs
+import { F, passi, scost } from '../js/fisica/tolleranze.js'; import { collauda } from './kit.mjs'; import { vicino, fine } from './prove.mjs';
+{ const a = scost(40, 'g', 6), b = scost(40, 'H', 7), p = scost(40, 'p', 6), v = F.verifica({ uso: 'scorre', d: 40, min: 0, max: 99, pez: 1, scarto: .5, bud: 1e9 }, { foro: 7, let: 'g', gr: 6 }); vicino('Ø40 g6: es', a.es, -9); vicino('Ø40 g6: ei', a.ei, -25); vicino('Ø40 H7: ES', b.es, 25); vicino('Ø40 p6: es', p.es, 42); vicino('H7/g6: gioco massimo', v.Gx, 50); vicino('H7/g6: gioco minimo', v.Gn, 9); } collauda(F, passi); fine();
