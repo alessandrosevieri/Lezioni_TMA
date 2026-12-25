@@ -10,12 +10,14 @@ Simulazioni di officina per la classe terza. Missioni:
 - **La ruota che scivola**: aderenza, forza premente, rivestimenti, larghezza, molla
 - **Il pezzo che cede**: prova di trazione, tirante, perno a taglio, colonnine compresse
 - **La chiave che si torce**: braccio a flessione, gambo a torsione, moduli di resistenza
+- **Il cilindro che si ferma**: forza del cilindro, valvole 3/2 e 5/2, collegamenti, velocità, consumo d’aria
+- **Il carico che non sale**: tiri di fune, manovella, rendimento, fune con sicurezza 5
 
 - `index.html`: la gru
 - `albero.html`: l’albero con puleggia
 - `cuscinetti.html`: i cuscinetti
 - `cinghie.html`: le cinghie
-- `ingranaggi.html`, `frizione.html`, `trazione.html`, `flessione.html`: le altre quattro
+- `ingranaggi.html`, `frizione.html`, `trazione.html`, `flessione.html`, `pneumatica.html`, `paranco.html`: le altre
 - `../docente.html`: lezioni visibili e prove
 
 ## Pubblicare con GitHub Pages
@@ -31,7 +33,7 @@ Tutto è in `js/missioni/` (`gru-dati.js`, `albero-dati.js`, `cuscinetti-dati.js
 | `js/fisica` | equazioni e generatore degli incarichi, senza grafica |
 | `js/grafica` | officina, veicolo, gru e motore |
 | `js/missioni` | testi e dati correggibili |
-| `js/officina-base.js` | motore comune delle quattro missioni più recenti |
+| `js/officina-base.js` | motore comune delle missioni più recenti |
 | `js/programma.js` | gruppi delle lezioni |
 | `js/blocco.js` | passi del calcolo e riconoscimento degli errori |
 | `js/sfida.js` | link della sfida |
@@ -49,6 +51,10 @@ Tutto è in `js/missioni/` (`gru-dati.js`, `albero-dati.js`, `cuscinetti-dati.js
 **Trazione, compressione, taglio:** colonnine corte, senza carico di punta. Fori e filetti non indeboliscono il pezzo. La durata con grado di sicurezza basso è approssimata.
 
 **Flessione e torsione:** braccio e gambo sono calcolati separati. Le deformazioni sullo schermo sono ingrandite. La durata con grado di sicurezza basso è approssimata.
+
+**Pneumatica:** al ritorno il carrello è vuoto. La velocità cresce in proporzione all’apertura della vite. La molla del semplice effetto ha una forza tipica. I cicli prima del guasto sono approssimati.
+
+**Paranco:** rendimento 0,95 per ogni tiro. Peso della fune e del bozzello trascurati. I carichi di rottura delle funi sono valori tipici. La corsa sullo schermo è in scala.
 
 **Cuscinetti:** solo radiali rigidi a sfere. I fattori e e Y sono fissi per ogni incarico. I coefficienti C sono valori tipici: per un lavoro vero si usa il catalogo del costruttore. Lo sporco, l’acqua e un montaggio sbagliato riducono la durata con un fattore scelto per la simulazione.
 

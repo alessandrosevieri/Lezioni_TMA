@@ -2,7 +2,7 @@
 import { DATI as D } from './missioni/gru-dati.js';
 import { verifica, momentoStabilizzante } from './fisica/gru.js';
 const g = D.g, C = D.gru;
-export const FATT = { N: 1, daN: 10, kN: 1000, m: 1, mm: .001, cm: .01, 'N·m': 1, 'N·mm': .001, 'kN·m': 1000, kg: 1, 'mm³': 1, 'cm³': 1000, 'N/mm²': 1, 'milioni di giri': 1, '': 1, kW: 1, W: .001, 'giri/min': 1, '°': 1, 'm/s': 1, cinghie: 1, denti: 1, 'mm²': 1, 'cm²': 100 };
+export const FATT = { N: 1, daN: 10, kN: 1000, m: 1, mm: .001, cm: .01, 'N·m': 1, 'N·mm': .001, 'kN·m': 1000, kg: 1, 'mm³': 1, 'cm³': 1000, 'N/mm²': 1, 'milioni di giri': 1, '': 1, kW: 1, W: .001, 'giri/min': 1, '°': 1, 'm/s': 1, cinghie: 1, denti: 1, 'mm²': 1, 'cm²': 100, bar: 1, 'Nl/min': 1, tiri: 1 };
 export const leggi = s => { s = String(s).trim().replace(/\s/g, '').replace(',', '.'); return /^-?\d*\.?\d+$/.test(s) ? +s : NaN; };
 export const num = (x, d = 0) => (+x).toLocaleString('it-IT', { minimumFractionDigits: d, maximumFractionDigits: d, useGrouping: Math.abs(x) >= 10000 });
 

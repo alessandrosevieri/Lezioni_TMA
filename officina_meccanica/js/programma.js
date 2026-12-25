@@ -1,6 +1,7 @@
 // Gruppi di lezioni mostrati a studenti e docente. Ogni missione sta in un gruppo solo.
 export const GRUPPI = [
   { t: 'Statica', l: ['gru'] },
+  { t: 'Macchine semplici', l: ['paranco'] },
   { t: 'Trasmissione del moto', l: ['ingranaggi', 'frizione', 'cinghie'] },
   { t: 'Resistenza dei materiali', l: ['trazione', 'flessione', 'albero'] },
   { t: 'Supporti e cuscinetti', l: ['cuscinetti'] },

@@ -10,6 +10,8 @@ Simulazioni di officina per Tecnologie meccaniche e applicazioni.
 - [La ruota che scivola](officina_meccanica/frizione.html): aderenza, forza premente, pressione
 - [Il pezzo che cede](officina_meccanica/trazione.html): prova di trazione, trazione, compressione, taglio
 - [La chiave che si torce](officina_meccanica/flessione.html): momento, flessione, torsione
+- [Il cilindro che si ferma](officina_meccanica/pneumatica.html): forza, valvole, velocità, consumo d’aria
+- [Il carico che non sale](officina_meccanica/paranco.html): leva, carrucole, paranco, verricello, funi
 
 ## Decidere che cosa vedono gli studenti
 Tutto dalla pagina `docente.html`: si spuntano le lezioni e si manda il link (o il QR). La scelta è scritta nel link, quindi non serve toccare GitHub. Chi apre il sito senza link vede l’elenco di `lezioni-visibili.json`, di solito vuoto.

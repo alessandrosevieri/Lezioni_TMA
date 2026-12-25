@@ -7,7 +7,9 @@ export const LEZIONI = [
   { id: 'ingranaggi', titolo: 'Il riduttore che perde un dente', sotto: 'Trova la ruota rotta e monta un ingranaggio che regga.', temi: 'Modulo, numero di denti, interasse, forza sul dente, gioco', url: 'officina_meccanica/ingranaggi.html', dati: './missioni/ingranaggi-dati.js' },
   { id: 'frizione', titolo: 'La ruota che scivola', sotto: 'Premi, misura e regola due ruote di frizione finché tengono.', temi: 'Aderenza, forza premente, effetto cuneo, velocità periferica', url: 'officina_meccanica/frizione.html', dati: './missioni/frizione-dati.js' },
   { id: 'trazione', titolo: 'Il pezzo che cede', sotto: 'Spezza una provetta, poi scegli tirante, perno e colonnine.', temi: 'Trazione, compressione, taglio, prova di trazione', url: 'officina_meccanica/trazione.html', dati: './missioni/trazione-dati.js' },
-  { id: 'flessione', titolo: 'La chiave che si torce', sotto: 'Costruisci una chiave che stringa senza piegarsi e senza torcersi.', temi: 'Momento, flessione, torsione, moduli di resistenza', url: 'officina_meccanica/flessione.html', dati: './missioni/flessione-dati.js' }
+  { id: 'flessione', titolo: 'La chiave che si torce', sotto: 'Costruisci una chiave che stringa senza piegarsi e senza torcersi.', temi: 'Momento, flessione, torsione, moduli di resistenza', url: 'officina_meccanica/flessione.html', dati: './missioni/flessione-dati.js' },
+  { id: 'pneumatica', titolo: 'Il cilindro che si ferma', sotto: 'Collega i tubi, dai aria e regola uno spintore che lavori davvero.', temi: 'Pressione, forza dei cilindri, valvole, velocità, consumo d’aria', url: 'officina_meccanica/pneumatica.html', dati: './missioni/pneumatica-dati.js' },
+  { id: 'paranco', titolo: 'Il carico che non sale', sotto: 'Passa la fune fra le carrucole e solleva un motore con una mano.', temi: 'Leva, carrucole, paranco, verricello, funi', url: 'officina_meccanica/paranco.html', dati: './missioni/paranco-dati.js' }
 ];
 const Q = new URLSearchParams(location.search), noto = id => LEZIONI.some(l => l.id === id);
 // La scelta del docente viaggia nel link: «gru-albero_20270120» = gru subito, albero dal 20 gennaio 2027.
