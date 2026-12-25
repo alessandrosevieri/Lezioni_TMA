@@ -21,12 +21,15 @@ Simulazioni di officina per la classe terza. Missioni:
 - **La fresa che si rovina**: velocità di taglio, avanzamento per dente, passate, potenza, azzeramento sul pezzo
 - **La mola che brucia**: abrasivo, grana, durezza, velocità periferica, prova del suono, ravvivatura
 - **Il ciclo che si blocca**: segnali bloccanti, gruppi, selettori, PLC, tempo di ciclo, finecorsa
+- **La pressa senza forza**: area, portata, cilindrata, tubo, potenza, spurgo, valvola di massima
+- **La vasca che non scalda**: calore specifico, potenza, isolamento, coperchio, ponte termico
+- **La caldaia che fuma**: potere calorifico, portata, aria teorica e reale, lettura della fiamma e dei fumi
 
 - `index.html`: la gru
 - `albero.html`: l’albero con puleggia
 - `cuscinetti.html`: i cuscinetti
 - `cinghie.html`: le cinghie
-- `ingranaggi.html`, `frizione.html`, `trazione.html`, `flessione.html`, `pneumatica.html`, `paranco.html`, `martinetto.html`, `puntone.html`, `bronzina.html`, `guarnizioni.html`, `catena.html`, `riduttore.html`, `fresatura.html`, `rettifica.html`, `cicli.html`: le altre
+- `ingranaggi.html`, `frizione.html`, `trazione.html`, `flessione.html`, `pneumatica.html`, `paranco.html`, `martinetto.html`, `puntone.html`, `bronzina.html`, `guarnizioni.html`, `catena.html`, `riduttore.html`, `fresatura.html`, `rettifica.html`, `cicli.html`, `oleodinamica.html`, `calore.html`, `combustione.html`: le altre
 - `../docente.html?docente`: lezioni visibili e prove
 
 ## Pubblicare con GitHub Pages
@@ -82,6 +85,12 @@ Tutto è in `js/missioni/` (`gru-dati.js`, `albero-dati.js`, `cuscinetti-dati.js
 **Rettifica:** abrasivo, grana e durezza consigliati sono valori tipici. Refrigerante, struttura e legante non considerati. Pezzi prima del difetto approssimati.
 
 **Cicli:** una sola velocità per tutte le corse, nessuna fase contemporanea. Il PLC è mostrato come sequenza di passi, senza programma ladder.
+
+**Oleodinamica:** attriti del cilindro e perdite nelle valvole trascurati, viscosità costante. Temperatura dell’olio e pressate prima del guasto approssimate.
+
+**Calore:** liquido tutto alla stessa temperatura; lamiera e pezzi trascurati. I coefficienti di scambio con l’aria sono valori tipici. Il calcolo usa le dispersioni massime, quindi è prudente.
+
+**Combustione:** poteri calorifici, aria teorica e prezzi tipici. Rendimento stimato da ossigeno e temperatura dei fumi. Monossido e ore prima del guasto approssimati.
 
 **Cuscinetti:** solo radiali rigidi a sfere. I fattori e e Y sono fissi per ogni incarico. I coefficienti C sono valori tipici: per un lavoro vero si usa il catalogo del costruttore. Lo sporco, l’acqua e un montaggio sbagliato riducono la durata con un fattore scelto per la simulazione.
 

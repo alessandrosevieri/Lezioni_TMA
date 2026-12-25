@@ -1,0 +1,14 @@
+// Strumenti comuni alle missioni sugli impianti: quadrante con lancetta, nuvolette di fumo o vapore.
+import { THREE, mat, scatola, cilindro, tela } from './utili.js';
+// Quadrante rivolto verso +z. fasce: [[da, a, colore], …]
+export class Quadrante {
+  constructor(p, x, y, z, r) { const g = this.g = new THREE.Group(); g.position.set(x, y, z); p.add(g); this.r = r; cilindro(g, mat.scuro, r * 1.12, .03, 0, 0, -.016, 'z', r * 1.12, 44); this.f = new THREE.Mesh(new THREE.CircleGeometry(r, 44), new THREE.MeshBasicMaterial({ toneMapped: false })); this.f.position.z = .0005; g.add(this.f); this.l = new THREE.Group(); this.l.position.z = .004; g.add(this.l); scatola(this.l, mat.rosso, r * .06, r * .92, .002, 0, r * .30, 0, 0); cilindro(g, mat.scuro, r * .11, .008, 0, 0, .005, 'z', r * .11, 20); }
+  scala(max, un, passo, fasce = []) { this.max = max; this.f.material.map?.dispose(); this.f.material.map = tela(256, 256, c => { const A = v => (135 + 270 * v / max) * Math.PI / 180; c.fillStyle = '#f1f3f1'; c.fillRect(0, 0, 256, 256); c.lineWidth = 15; for (const [a, b, k] of fasce) { c.strokeStyle = k; c.beginPath(); c.arc(128, 128, 108, A(a), A(Math.min(b, max))); c.stroke(); } c.fillStyle = c.strokeStyle = '#16191b'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.font = 'bold 25px Arial'; for (let v = 0; v <= max + 1e-6; v += passo) { const a = A(v), x = Math.cos(a), y = Math.sin(a); c.lineWidth = 4; c.beginPath(); c.moveTo(128 + x * 98, 128 + y * 98); c.lineTo(128 + x * 116, 128 + y * 116); c.stroke(); c.fillText(Math.round(v), 128 + x * 75, 128 + y * 75); } c.font = 'bold 27px Arial'; c.fillText(un, 128, 214); }); this.f.material.needsUpdate = true; }
+  segna(v) { const q = Math.max(0, Math.min(1.04, v / this.max)); this.l.rotation.z = (135 - 270 * q) * Math.PI / 180; }
+}
+let sfumo; const sfera = () => sfumo ||= tela(64, 64, c => { const g = c.createRadialGradient(32, 32, 2, 32, 32, 31); g.addColorStop(0, 'rgba(255,255,255,.9)'); g.addColorStop(1, 'rgba(255,255,255,0)'); c.fillStyle = g; c.fillRect(0, 0, 64, 64); });
+export class Nuvole {
+  constructor(p, n = 14) { this.g = new THREE.Group(); p.add(this.g); this.s = Array.from({ length: n }, () => { const o = new THREE.Sprite(new THREE.SpriteMaterial({ map: sfera(), transparent: true, depthWrite: false })); this.g.add(o); return o; }); }
+  // o: { x, y, z, largo, alto, col, op 0..1, dim, t }
+  posa(o) { this.g.visible = o.op > .01; if (!this.g.visible) return; this.s.forEach((q, i) => { const u = (o.t * .45 + i / this.s.length) % 1, a = i * 2.4; q.position.set(o.x + Math.cos(a) * o.largo * (.35 + .5 * u) + Math.sin(o.t + i) * .012, o.y + o.alto * u, o.z + Math.sin(a) * o.largo * .35); q.scale.setScalar(o.dim * (.5 + 1.1 * u)); q.material.color.set(o.col); q.material.opacity = o.op * Math.min(1, u * 5) * (1 - u); }); }
+}

@@ -21,6 +21,9 @@ Simulazioni di officina per Tecnologie meccaniche e applicazioni.
 - [La fresa che si rovina](officina_meccanica/fresatura.html): velocità di taglio, avanzamento, potenza, usura
 - [La mola che brucia](officina_meccanica/rettifica.html): mole, velocità periferica, sicurezza
 - [Il ciclo che si blocca](officina_meccanica/cicli.html): cicli pneumatici, segnali bloccanti, cascata, PLC
+- [La pressa senza forza](officina_meccanica/oleodinamica.html): pressione, portata, pompe, valvola di massima
+- [La vasca che non scalda](officina_meccanica/calore.html): calore specifico, isolamento, termocamera
+- [La caldaia che fuma](officina_meccanica/combustione.html): combustibili, aria, fumi, rendimento
 
 ## Decidere che cosa vedono gli studenti
 Tutto dalla pagina `docente.html?docente`: si spuntano le lezioni e si manda il link (o il QR). La scelta è scritta nel link, quindi non serve toccare GitHub. Chi apre il sito senza link vede l’elenco di `lezioni-visibili.json`, di solito vuoto.

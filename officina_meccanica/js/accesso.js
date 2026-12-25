@@ -18,7 +18,10 @@ export const LEZIONI = [
   { id: 'riduttore', titolo: 'Il carico che torna giù', sotto: 'Scegli il riduttore, metti l’olio e tieni su il carico.', temi: 'Rotismi, riduttori, vite senza fine, rendimento', url: 'officina_meccanica/riduttore.html', dati: './missioni/riduttore-dati.js' },
   { id: 'fresatura', titolo: 'La fresa che si rovina', sotto: 'Scegli fresa, giri e avanzamento, poi azzerala sul pezzo.', temi: 'Velocità di taglio, avanzamento, potenza, usura', url: 'officina_meccanica/fresatura.html', dati: './missioni/fresatura-dati.js' },
   { id: 'rettifica', titolo: 'La mola che brucia', sotto: 'Scegli la mola, provala dal suono e ravvivala.', temi: 'Mole, grana, velocità periferica, sicurezza', url: 'officina_meccanica/rettifica.html', dati: './missioni/rettifica-dati.js' },
-  { id: 'cicli', titolo: 'Il ciclo che si blocca', sotto: 'Trova il guasto e insegna di nuovo il ciclo alla macchina.', temi: 'Cicli pneumatici, segnali bloccanti, cascata, PLC', url: 'officina_meccanica/cicli.html', dati: './missioni/cicli-dati.js' }
+  { id: 'cicli', titolo: 'Il ciclo che si blocca', sotto: 'Trova il guasto e insegna di nuovo il ciclo alla macchina.', temi: 'Cicli pneumatici, segnali bloccanti, cascata, PLC', url: 'officina_meccanica/cicli.html', dati: './missioni/cicli-dati.js' },
+  { id: 'oleodinamica', titolo: 'La pressa senza forza', sotto: 'Scegli cilindro e pompa, togli l’aria e tara la valvola.', temi: 'Pressione, portata, pompe, perdite, valvola di massima', url: 'officina_meccanica/oleodinamica.html', dati: './missioni/oleodinamica-dati.js' },
+  { id: 'calore', titolo: 'La vasca che non scalda', sotto: 'Cerca con la termocamera dove scappa il calore.', temi: 'Calore specifico, conduzione, convezione, irraggiamento', url: 'officina_meccanica/calore.html', dati: './missioni/calore-dati.js' },
+  { id: 'combustione', titolo: 'La caldaia che fuma', sotto: 'Scegli il bruciatore e regola l’aria guardando la fiamma.', temi: 'Potere calorifico, aria teorica, fumi, rendimento', url: 'officina_meccanica/combustione.html', dati: './missioni/combustione-dati.js' }
 ];
 const Q = new URLSearchParams(location.search), noto = id => LEZIONI.some(l => l.id === id);
 // La scelta del docente viaggia nel link: «gru-albero_20270120» = gru subito, albero dal 20 gennaio 2027.

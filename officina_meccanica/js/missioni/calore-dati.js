@@ -1,0 +1,28 @@
+// DATI E TESTI DELLA MISSIONE «LA VASCA CHE NON SCALDA». Si può correggere senza toccare il resto.
+export const DATI = {
+  montaggiMax: 4, alto: .6, forma: 1.5, nuda: 12, fessura: 1.7,                                // altezza vasca m, lunghezza/larghezza, scambio della lamiera nuda W/m²K, aumento delle perdite con un pannello staccato
+  liquidi: { acqua: { nome: 'acqua e detergente', c: 4186, ro: 1 }, olio: { nome: 'olio da tempra', c: 2000, ro: .87 } }, sopra: { no: 60, si: 6 },   // calore specifico J/kgK, densità kg/L; dispersione dal pelo libero W/m²K
+  isolanti: { niente: { nome: 'Lamiera nuda', la: 0, t: 999, eur: 0 }, polistirene: { nome: 'Polistirene', la: .035, t: 75, eur: 9 }, sughero: { nome: 'Sughero', la: .045, t: 110, eur: 17 }, lana: { nome: 'Lana di roccia', la: .040, t: 600, eur: 21 }, legno: { nome: 'Legno', la: .15, t: 90, eur: 14 } },
+  spessori: [20, 30, 50, 80, 100], resistenze: [1.5, 2, 3, 4.5, 6, 9, 12, 15, 18, 24],
+  riparazione: { lento: 20, disperde: 60, scioglie: 160, scatta: 30, ponte: 40 }
+};
+export const USI = ['sgrassare i pezzi del cambio', 'lavare le teste dei motori', 'scaldare i cuscinetti da montare', 'preparare i pezzi alla verniciatura'];
+export const SCOPO = { breve: 'Scopo: scaldare una vasca in tempo, senza buttare via calore.', saprai: ['calcolare il calore per scaldare un liquido;', 'passare dal calore alla potenza;', 'calcolare quanto calore attraversa una parete;', 'riconoscere conduzione, convezione e irraggiamento;', 'trovare un ponte termico con la termocamera.'], argomenti: 'Calore, temperatura, calore specifico, trasmissione del calore, isolanti.', prima: 'Energia, potenza, area.' };
+export const TESTI = {
+  obiettivo: 'Scopri dove scappa il calore, poi porta la vasca in temperatura in tempo.', domanda: 'La vasca arriverà in temperatura, sprecando poco?', pulsante: 'Scalda la vasca', finisciProva: 'Finisci di scaldare la vasca.',
+  adesso: {
+    termo: 'Trascina la termocamera sui fianchi e sopra la vasca.', accusa: 'Dove è più calda la macchia? Scegli.', smonta: 'Leggi che cosa non va, poi premi «Rifai la vasca».',
+    str: { targa: 'Premi «Scheda della vasca»: liquido e temperatura.', metro: 'Premi «Metro»: quanto sono grandi le superfici?', quadro: 'Premi «Quadro elettrico»: quanta potenza c’è?', tabella: 'Premi «Tabella dei materiali».' },
+    scommetti: 'Prima di provare, scegli che cosa succederà.', cerca: 'Passa la termocamera sui pannelli: uno perde.', accosta: 'Ecco la fessura. Trascina il pannello finché si chiude.', avvia: 'I pannelli sono chiusi. Accendi la vasca.', durata: 'Tieni premuto «Scalda la vasca»: i minuti scorrono veloci.', vaiCollauda: 'La vasca è scelta. Apri Collauda.'
+  },
+  esiti: {
+    ok: { t: 'Vasca promossa', d: 'In temperatura in tempo, e poco calore sprecato.' }, lento: { t: 'La vasca è ancora tiepida', d: 'Il tempo è finito prima di arrivare alla temperatura.' }, disperde: { t: 'La vasca spreca troppo', d: 'Arriva in temperatura, ma scalda anche l’officina: le dispersioni superano il limite.' }, scioglie: { t: 'L’isolante si è rovinato', d: 'Non regge questa temperatura: si è deformato e si è staccato.' }, scatta: { t: 'È scattato l’interruttore', d: 'La resistenza chiede più potenza di quella disponibile.' }, ponte: { t: 'C’è un ponte termico', d: 'Un pannello non era accostato: il calore passa quasi tutto dalla fessura.' }
+  },
+  rimedi: { lento: 'Più potenza, oppure meno dispersioni.', disperde: 'Aumenta lo spessore, cambia isolante o metti il coperchio.', scioglie: 'Controlla la temperatura massima dell’isolante.', scatta: 'Prendi una resistenza più piccola e isola meglio.', ponte: 'Cerca la fessura con la termocamera e accosta il pannello.' },
+  aiuti: { inizio: ['Passa sia sui fianchi sia sopra il liquido.', 'Fianchi gialli: il calore attraversa la parete. Sopra giallo: sale con aria e vapore.', 'Principio: il calore va sempre dal caldo al freddo.'], scelta: ['Guarda prima la temperatura massima dell’isolante.', 'λ piccolo e spessore grande: passa meno calore.', 'Principio: q = λ · A · ΔT / s.'], montaggio: ['La fessura si vede poco a occhio.', 'Con la termocamera è una riga chiara.', 'Principio: il calore sceglie la strada più facile.'] }
+};
+export const SCHEDE = [
+  { t: 'Calore specifico', d: 'È il calore che serve per scaldare di un grado 1 kg. Acqua: 4186 J/(kg·K). Olio: circa 2000.', f: 'Q = m · c · ΔT' }, { t: 'Potenza', d: 'È il calore dato in un secondo. 1 kW = 1000 J/s. 1 minuto = 60 s.', f: 'P = Q / t' }, { t: 'Conduzione', d: 'Il calore passa da particella a particella dentro la parete. λ dice quanto il materiale conduce: 50 l’acciaio, 0,04 la lana di roccia.', f: 'q = λ · A · ΔT / s' },
+  { t: 'Convezione', d: 'L’aria scaldata sale e porta via calore. Dal liquido scoperto se ne va anche il vapore: per questo il coperchio conta tanto.', f: 'q = h · A · ΔT' }, { t: 'Irraggiamento', d: 'Ogni corpo caldo emette radiazione, anche nel vuoto. La termocamera vede proprio quella. T è in kelvin.', f: 'q = ε · σ · A · (T₁⁴ − T₂⁴)     T = t + 273,15' }, { t: 'Potenza totale', d: 'La resistenza deve scaldare il liquido e coprire quello che si disperde.', f: 'P_tot = P + q_pareti + q_sopra' },
+  { t: 'Sicurezza', d: 'Liquidi caldi: guanti, occhiali, pezzi asciutti. L’olio non va mai scaldato vicino al punto d’infiammabilità. Prima di toccare la resistenza si toglie corrente.', f: '' }, { t: 'Che cosa abbiamo semplificato', d: 'Liquido tutto alla stessa temperatura. Il calore per scaldare la lamiera e i pezzi è trascurato. Per la parete isolata conta solo l’isolante. I coefficienti h comprendono aria, vapore e irraggiamento e sono valori tipici. Il calcolo usa le dispersioni massime, quindi è prudente.', f: '' }
+];
