@@ -24,7 +24,10 @@ export const LEZIONI = [
   { id: 'combustione', titolo: 'La caldaia che fuma', sotto: 'Scegli il bruciatore e regola l’aria guardando la fiamma.', temi: 'Potere calorifico, aria teorica, fumi, rendimento', url: 'officina_meccanica/combustione.html', dati: './missioni/combustione-dati.js' },
   { id: 'gas', titolo: 'Il banco ad aria che affonda', sotto: 'Prevedi che cosa fa l’aria chiusa: peso, sole, colpi.', temi: 'Isoterma, isobara, isocora, adiabatica, primo principio', url: 'officina_meccanica/gas.html', dati: './missioni/gas-dati.js' },
   { id: 'motori', titolo: 'Il motore che batte', sotto: 'Scegli la compressione e metti in fase con la lampada.', temi: 'Cicli Otto e Diesel, rendimento, detonazione, anticipo', url: 'officina_meccanica/motori.html', dati: './missioni/motori-dati.js' },
-  { id: 'vapore', titolo: 'La turbina che si rovina', sotto: 'Regola l’impianto e avvia la linea senza colpi d’ariete.', temi: 'Vapore, calore latente, ciclo Rankine, condensatore', url: 'officina_meccanica/vapore.html', dati: './missioni/vapore-dati.js' }
+  { id: 'vapore', titolo: 'La turbina che si rovina', sotto: 'Regola l’impianto e avvia la linea senza colpi d’ariete.', temi: 'Vapore, calore latente, ciclo Rankine, condensatore', url: 'officina_meccanica/vapore.html', dati: './missioni/vapore-dati.js' },
+  { id: 'cncfresa', titolo: 'Il programma che sbaglia strada', sotto: 'Correggi un programma ISO e azzera la macchina con il tastatore.', temi: 'CNC, linguaggio ISO, zeri, compensazione, parametri di taglio', url: 'officina_meccanica/cncfresa.html', dati: './missioni/cncfresa-dati.js' },
+  { id: 'cnctornio', titolo: 'Il tornio che accelera', sotto: 'Metti un limite ai giri, poi misura e correggi la quota.', temi: 'Tornio CNC, G96, rugosità, potenza, correttori', url: 'officina_meccanica/cnctornio.html', dati: './missioni/cnctornio-dati.js' },
+  { id: 'statistica', titolo: 'Le spine che non entrano', sotto: 'Misura un campione, leggi la forma e registra la macchina.', temi: 'Istogramma, media, scarto quadratico, Gauss, scarti', url: 'officina_meccanica/statistica.html', dati: './missioni/statistica-dati.js' }
 ];
 const Q = new URLSearchParams(location.search), noto = id => LEZIONI.some(l => l.id === id);
 // La scelta del docente viaggia nel link: «gru-albero_20270120» = gru subito, albero dal 20 gennaio 2027.

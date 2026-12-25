@@ -27,6 +27,9 @@ Simulazioni di officina per Tecnologie meccaniche e applicazioni.
 - [Il banco ad aria che affonda](officina_meccanica/gas.html): leggi dei gas, trasformazioni, primo principio
 - [Il motore che batte](officina_meccanica/motori.html): cicli Otto e Diesel, compressione, anticipo
 - [La turbina che si rovina](officina_meccanica/vapore.html): vapore, ciclo Rankine, condensatore
+- [Il programma che sbaglia strada](officina_meccanica/cncfresa.html): CNC, linguaggio ISO, zeri, compensazione
+- [Il tornio che accelera](officina_meccanica/cnctornio.html): tornio CNC, G96, rugosità, correttori
+- [Le spine che non entrano](officina_meccanica/statistica.html): istogramma, media, scarto quadratico, Gauss
 
 ## Che cosa vede chi apre il sito
 - Senza link: tutte le lezioni. Una lezione nuova compare da sola appena è aggiunta all’elenco in `officina_meccanica/js/accesso.js`.

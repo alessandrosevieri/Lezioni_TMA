@@ -27,12 +27,15 @@ Simulazioni di officina per la classe terza. Missioni:
 - **Il banco ad aria che affonda**: pressione assoluta, isoterma, isobara, isocora, adiabatica, primo principio
 - **Il motore che batte**: cilindrata, compressione, cicli Otto e Diesel, rendimento, anticipo
 - **La turbina che si rovina**: vapore, ciclo Rankine, titolo, vuoto, avviamento della linea
+- **Il programma che sbaglia strada**: fresatrice CNC, programma ISO, G41 e G42, zero pezzo
+- **Il tornio che accelera**: tornio CNC, G96 e limite dei giri, rugosità, potenza, correttore
+- **Le spine che non entrano**: istogramma, media, scarto quadratico, Gauss, registrazione della macchina
 
 - `index.html`: la gru
 - `albero.html`: l’albero con puleggia
 - `cuscinetti.html`: i cuscinetti
 - `cinghie.html`: le cinghie
-- `ingranaggi.html`, `frizione.html`, `trazione.html`, `flessione.html`, `pneumatica.html`, `paranco.html`, `martinetto.html`, `puntone.html`, `bronzina.html`, `guarnizioni.html`, `catena.html`, `riduttore.html`, `fresatura.html`, `rettifica.html`, `cicli.html`, `oleodinamica.html`, `calore.html`, `combustione.html`, `gas.html`, `motori.html`, `vapore.html`: le altre
+- `ingranaggi.html`, `frizione.html`, `trazione.html`, `flessione.html`, `pneumatica.html`, `paranco.html`, `martinetto.html`, `puntone.html`, `bronzina.html`, `guarnizioni.html`, `catena.html`, `riduttore.html`, `fresatura.html`, `rettifica.html`, `cicli.html`, `oleodinamica.html`, `calore.html`, `combustione.html`, `gas.html`, `motori.html`, `vapore.html`, `cncfresa.html`, `cnctornio.html`, `statistica.html`: le altre
 
 ## Pubblicare con GitHub Pages
 Le istruzioni sono nel README principale del repository.
@@ -99,6 +102,12 @@ Tutto è in `js/missioni/` (`gru-dati.js`, `albero-dati.js`, `cuscinetti-dati.js
 **Motori:** aria come gas ideale. Limiti di compressione, calore per ciclo e quota reale del rendimento (0,6) sono valori tipici. Rapporto d’iniezione del Diesel fisso a 2.
 
 **Vapore:** valori da tabella con errore sotto l’1%. Rendimento della turbina fisso a 0,80, lavoro della pompa trascurato.
+
+**CNC fresatrice:** un solo utensile e un contorno esterno. Il tempo usa il profilo più un tratto di ingresso. La profondità disegnata è solo accennata.
+
+**CNC tornio:** una passata di finitura e la sfacciatura. La rugosità è quella teorica, le righe disegnate sono ingrandite. Pressione di taglio e velocità sono valori tipici.
+
+**Statistica:** dispersione gaussiana e usura regolare, con valori tipici. Al banco le 12 spine sono scelte in modo equilibrato, così la loro media è vicina a quella vera.
 
 **Cuscinetti:** solo radiali rigidi a sfere. I fattori e e Y sono fissi per ogni incarico. I coefficienti C sono valori tipici: per un lavoro vero si usa il catalogo del costruttore. Lo sporco, l’acqua e un montaggio sbagliato riducono la durata con un fattore scelto per la simulazione.
 
