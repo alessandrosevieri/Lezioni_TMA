@@ -32,6 +32,7 @@ Tutto è in `js/missioni/` (`gru-dati.js`, `albero-dati.js`, `cuscinetti-dati.js
 | `js/grafica` | officina, veicolo, gru e motore |
 | `js/missioni` | testi e dati correggibili |
 | `js/officina-base.js` | motore comune delle quattro missioni più recenti |
+| `js/programma.js` | moduli e unità del programma, gruppi delle lezioni |
 | `js/blocco.js` | passi del calcolo e riconoscimento degli errori |
 | `js/sfida.js` | link della sfida |
 | `test` | prove numeriche della fisica |
