@@ -12,7 +12,10 @@ export const LEZIONI = [
   { id: 'paranco', titolo: 'Il carico che non sale', sotto: 'Passa la fune fra le carrucole e solleva un motore con una mano.', temi: 'Leva, carrucole, paranco, verricello, funi', url: 'officina_meccanica/paranco.html', dati: './missioni/paranco-dati.js' },
   { id: 'martinetto', titolo: 'La macchina che scende', sotto: 'Alza una macchina con la leva e tienila su con una vite.', temi: 'Leva, piano inclinato, vite, attrito', url: 'officina_meccanica/martinetto.html', dati: './missioni/martinetto-dati.js' },
   { id: 'puntone', titolo: 'Il puntone che si piega', sotto: 'Scegli un puntone, mettilo a piombo e caricalo.', temi: 'Carico di punta, snellezza, metodo ω', url: 'officina_meccanica/puntone.html', dati: './missioni/puntone-dati.js' },
-  { id: 'bronzina', titolo: 'La bronzina che fuma', sotto: 'Scegli la bronzina e raschiala finché il perno appoggia bene.', temi: 'Perni, pressione specifica, riscaldamento', url: 'officina_meccanica/bronzina.html', dati: './missioni/bronzina-dati.js' }
+  { id: 'bronzina', titolo: 'La bronzina che fuma', sotto: 'Scegli la bronzina e raschiala finché il perno appoggia bene.', temi: 'Perni, pressione specifica, riscaldamento', url: 'officina_meccanica/bronzina.html', dati: './missioni/bronzina-dati.js' },
+  { id: 'guarnizioni', titolo: 'Il cilindro che perde olio', sotto: 'Scegli la guarnizione e infilala senza tagliarla.', temi: 'Guarnizioni, estrusione, materiali, rugosità', url: 'officina_meccanica/guarnizioni.html', dati: './missioni/guarnizioni-dati.js' },
+  { id: 'catena', titolo: 'La catena che salta', sotto: 'Scegli la catena, tagliala alla maglia giusta e falla girare.', temi: 'Catene a rulli, pignoni, numero di maglie', url: 'officina_meccanica/catena.html', dati: './missioni/catena-dati.js' },
+  { id: 'riduttore', titolo: 'Il carico che torna giù', sotto: 'Scegli il riduttore, metti l’olio e tieni su il carico.', temi: 'Rotismi, riduttori, vite senza fine, rendimento', url: 'officina_meccanica/riduttore.html', dati: './missioni/riduttore-dati.js' }
 ];
 const Q = new URLSearchParams(location.search), noto = id => LEZIONI.some(l => l.id === id);
 // La scelta del docente viaggia nel link: «gru-albero_20270120» = gru subito, albero dal 20 gennaio 2027.

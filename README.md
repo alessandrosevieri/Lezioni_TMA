@@ -15,6 +15,9 @@ Simulazioni di officina per Tecnologie meccaniche e applicazioni.
 - [La macchina che scende](officina_meccanica/martinetto.html): leva, piano inclinato, vite
 - [Il puntone che si piega](officina_meccanica/puntone.html): carico di punta, metodo ω
 - [La bronzina che fuma](officina_meccanica/bronzina.html): pressione specifica, riscaldamento
+- [Il cilindro che perde olio](officina_meccanica/guarnizioni.html): guarnizioni, estrusione, materiali, rugosità
+- [La catena che salta](officina_meccanica/catena.html): catene a rulli, pignoni, numero di maglie
+- [Il carico che torna giù](officina_meccanica/riduttore.html): riduttori, rendimento, vite senza fine
 
 ## Decidere che cosa vedono gli studenti
 Tutto dalla pagina `docente.html`: si spuntano le lezioni e si manda il link (o il QR). La scelta è scritta nel link, quindi non serve toccare GitHub. Chi apre il sito senza link vede l’elenco di `lezioni-visibili.json`, di solito vuoto.

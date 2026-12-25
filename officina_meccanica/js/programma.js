@@ -2,9 +2,9 @@
 export const GRUPPI = [
   { t: 'Statica', l: ['gru'] },
   { t: 'Macchine semplici', l: ['paranco', 'martinetto'] },
-  { t: 'Trasmissione del moto', l: ['ingranaggi', 'frizione', 'cinghie'] },
+  { t: 'Trasmissione del moto', l: ['ingranaggi', 'riduttore', 'frizione', 'cinghie', 'catena'] },
   { t: 'Resistenza dei materiali', l: ['trazione', 'flessione', 'albero', 'puntone'] },
-  { t: 'Supporti e cuscinetti', l: ['bronzina', 'cuscinetti'] },
+  { t: 'Supporti, cuscinetti e tenute', l: ['bronzina', 'cuscinetti', 'guarnizioni'] },
   { t: 'Comandi automatici', l: ['pneumatica'] }
 ];
 // Gruppi con le loro lezioni; una missione dimenticata finisce in «Altre», così non sparisce mai.

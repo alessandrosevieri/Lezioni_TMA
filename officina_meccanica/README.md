@@ -15,12 +15,15 @@ Simulazioni di officina per la classe terza. Missioni:
 - **La macchina che scende**: leva con cuneo, angolo del filetto, attrito, vite irreversibile
 - **Il puntone che si piega**: snellezza, vincoli, coefficiente ω, montaggio a piombo
 - **La bronzina che fuma**: pressione specifica, prodotto p · v, materiali, raschiatura
+- **Il cilindro che perde olio**: fluido, temperatura, estrusione, velocità, rugosità, montaggio del labbro
+- **La catena che salta**: rapporto, forza nella catena, passo, file, numero pari di maglie
+- **Il carico che torna giù**: tipi di riduttore, rendimento, irreversibilità, freno, livello dell’olio
 
 - `index.html`: la gru
 - `albero.html`: l’albero con puleggia
 - `cuscinetti.html`: i cuscinetti
 - `cinghie.html`: le cinghie
-- `ingranaggi.html`, `frizione.html`, `trazione.html`, `flessione.html`, `pneumatica.html`, `paranco.html`, `martinetto.html`, `puntone.html`, `bronzina.html`: le altre
+- `ingranaggi.html`, `frizione.html`, `trazione.html`, `flessione.html`, `pneumatica.html`, `paranco.html`, `martinetto.html`, `puntone.html`, `bronzina.html`, `guarnizioni.html`, `catena.html`, `riduttore.html`: le altre
 - `../docente.html`: lezioni visibili e prove
 
 ## Pubblicare con GitHub Pages
@@ -64,6 +67,12 @@ Tutto è in `js/missioni/` (`gru-dati.js`, `albero-dati.js`, `cuscinetti-dati.js
 **Puntone:** acciaio S235, σ ammissibile 150 N/mm², incastri perfetti. Il carico di cedimento è legato alla verifica ω, non alla formula di Eulero. Piega e inclinazione ingrandite.
 
 **Bronzina:** limiti p e p · v tipici. Temperatura e ore prima del guasto approssimate. Raschiatura abbreviata.
+
+**Guarnizioni:** pressioni massime con e senza anello e limite di R_t sono valori tipici. Il gioco è sempre quello consigliato.
+
+**Catena:** scelta con la forza e grado di sicurezza 10, non con i grafici di potenza del costruttore. Carichi di rottura tipici.
+
+**Riduttore:** 0,98 per ogni coppia di ruote, rendimenti tipici per la vite. I denti nella scena mostrano il tipo di riduttore, non il numero vero. Su un argano vero il freno c’è sempre.
 
 **Cuscinetti:** solo radiali rigidi a sfere. I fattori e e Y sono fissi per ogni incarico. I coefficienti C sono valori tipici: per un lavoro vero si usa il catalogo del costruttore. Lo sporco, l’acqua e un montaggio sbagliato riducono la durata con un fattore scelto per la simulazione.
 
