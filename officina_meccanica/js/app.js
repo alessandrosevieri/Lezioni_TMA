@@ -95,7 +95,7 @@ function segni() {
 // ---------- Pannello -------------------------------------------------------
 const TAB = [['misura', 'Misura'], ['monta', 'Monta'], ['calcola', 'Calcola'], ['collauda', 'Collauda']];
 function disegna() {
-  $('#sotto').textContent = `Incarico ${S.n} · ${LIVELLI[S.liv]}${S.ver ? ' · verifica' : docente ? ' · prova del docente' : ''}${persi(S) ? ` · penalità −${persi(S)}` : ''}`;
+  $('#sotto').textContent = `Incarico ${S.n} · ${LIVELLI[S.liv]}${S.ver ? ' · verifica' : docente ? ' · incarico assegnato' : ''}${persi(S) ? ` · penalità −${persi(S)}` : ''}`;
   const n = $('#schede'), ini = S.scheda === 'inizio'; n.hidden = ini || S.scheda === 'capisci';
   n.innerHTML = TAB.filter(t => t[0] !== 'calcola' || S.liv !== 'osservazione').map(([id, t]) => `<button role="tab" data-scheda="${id}" aria-selected="${S.scheda === id}">${t}</button>`).join('');
   const f = $('#fascia'), r = []; if (sfida) r.push(`Da battere: ${esc(sfida.nome)}, indice ${sfida.ind} (${num(sfida.kg)} kg, ${num(sfida.eur)} €)`); if (S.vincolo) r.push(S.vincolo.testo); f.hidden = !r.length; f.textContent = r.join(' · ');

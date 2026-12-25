@@ -67,7 +67,7 @@ function segni() {
 // ---------- Pannello ----------
 const TAB = [['misura', 'Misura'], ['monta', 'Scegli'], ['calcola', 'Calcola'], ['collauda', 'Collauda']];
 function disegna() {
-  $('#sotto').textContent = `Incarico ${S.n} · ${LIVELLI[S.liv]}${S.ver ? ' · verifica' : docente ? ' · prova del docente' : ''}${persi(S) ? ` · penalità −${persi(S)}` : ''}`; const n = $('#schede'); n.hidden = ['inizio', 'indagine', 'capisci'].includes(S.scheda); n.innerHTML = TAB.filter(t => t[0] !== 'calcola' || S.liv !== 'osservazione').map(([id, t]) => `<button role="tab" data-scheda="${id}" aria-selected="${S.scheda === id}">${t}</button>`).join('');
+  $('#sotto').textContent = `Incarico ${S.n} · ${LIVELLI[S.liv]}${S.ver ? ' · verifica' : docente ? ' · incarico assegnato' : ''}${persi(S) ? ` · penalità −${persi(S)}` : ''}`; const n = $('#schede'); n.hidden = ['inizio', 'indagine', 'capisci'].includes(S.scheda); n.innerHTML = TAB.filter(t => t[0] !== 'calcola' || S.liv !== 'osservazione').map(([id, t]) => `<button role="tab" data-scheda="${id}" aria-selected="${S.scheda === id}">${t}</button>`).join('');
   const f = $('#fascia'), r = []; if (sfida) r.push(`Da battere: ${esc(sfida.nome)}, indice ${sfida.ind} (${num(sfida.kg)} kg, ${num(sfida.eur)} €)`); if (S.vincolo) r.push(S.vincolo.testo); f.hidden = !r.length; f.textContent = r.join(' · '); disegnaCorpo(); segni(); sc.sporca();
 }
 function forzeSu(si) { $('#bForze').setAttribute('aria-pressed', si); bn.sforzi = si; if (!si) sc.forze(); }

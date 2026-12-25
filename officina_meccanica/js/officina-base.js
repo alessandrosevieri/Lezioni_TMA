@@ -67,7 +67,7 @@ export async function missione(M) {
 
   // ---------- Pannello ----------
   function disegna() {
-    $('#sotto').textContent = `Incarico ${S.n} · ${LIVELLI[S.liv]}${S.ver ? ' · verifica' : docente ? ' · prova del docente' : ''}${persi(S) ? ` · penalità −${persi(S)}` : ''}`; const n = $('#schede'); n.hidden = ['inizio', 'indagine', 'capisci'].includes(S.scheda); n.innerHTML = TAB.filter(t => t[0] !== 'calcola' || S.liv !== 'osservazione').map(([id, t]) => `<button role="tab" data-scheda="${id}" aria-selected="${S.scheda === id}">${t}</button>`).join('');
+    $('#sotto').textContent = `Incarico ${S.n} · ${LIVELLI[S.liv]}${S.ver ? ' · verifica' : docente ? ' · incarico assegnato' : ''}${persi(S) ? ` · penalità −${persi(S)}` : ''}`; const n = $('#schede'); n.hidden = ['inizio', 'indagine', 'capisci'].includes(S.scheda); n.innerHTML = TAB.filter(t => t[0] !== 'calcola' || S.liv !== 'osservazione').map(([id, t]) => `<button role="tab" data-scheda="${id}" aria-selected="${S.scheda === id}">${t}</button>`).join('');
     const f = $('#fascia'), r = []; if (sfida) r.push(`Da battere: ${esc(sfida.nome)}, indice ${sfida.ind} (${num(sfida.kg, 1)} kg, ${num(sfida.eur)} €)`); if (S.vincolo) r.push(S.vincolo.testo); f.hidden = !r.length; f.textContent = r.join(' · '); disegnaCorpo(); segni(); sc.sporca();
   }
   C.disegna = disegna; const disegnaCorpo = C.corpo = () => { $('#corpo').innerHTML = CORPI[S.scheda](); aggiorna(); adesso(); };
