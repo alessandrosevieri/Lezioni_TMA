@@ -30,6 +30,7 @@ Simulazioni di officina per Tecnologie meccaniche e applicazioni.
 - [Il programma che sbaglia strada](officina_meccanica/cncfresa.html): CNC, linguaggio ISO, zeri, compensazione
 - [Il tornio che accelera](officina_meccanica/cnctornio.html): tornio CNC, G96, rugosità, correttori
 - [Le spine che non entrano](officina_meccanica/statistica.html): istogramma, media, scarto quadratico, Gauss
+- [Il fermo che non finisce](officina_meccanica/gantt.html): Gantt, precedenze, cammino critico, PERT
 
 ## Che cosa vede chi apre il sito
 - Senza link: tutte le lezioni. Una lezione nuova compare da sola appena è aggiunta all’elenco in `officina_meccanica/js/accesso.js`.

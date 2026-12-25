@@ -30,12 +30,13 @@ Simulazioni di officina per la classe terza. Missioni:
 - **Il programma che sbaglia strada**: fresatrice CNC, programma ISO, G41 e G42, zero pezzo
 - **Il tornio che accelera**: tornio CNC, G96 e limite dei giri, rugosità, potenza, correttore
 - **Le spine che non entrano**: istogramma, media, scarto quadratico, Gauss, registrazione della macchina
+- **Il fermo che non finisce**: diagramma di Gantt, precedenze, cammino critico, margine, PERT
 
 - `index.html`: la gru
 - `albero.html`: l’albero con puleggia
 - `cuscinetti.html`: i cuscinetti
 - `cinghie.html`: le cinghie
-- `ingranaggi.html`, `frizione.html`, `trazione.html`, `flessione.html`, `pneumatica.html`, `paranco.html`, `martinetto.html`, `puntone.html`, `bronzina.html`, `guarnizioni.html`, `catena.html`, `riduttore.html`, `fresatura.html`, `rettifica.html`, `cicli.html`, `oleodinamica.html`, `calore.html`, `combustione.html`, `gas.html`, `motori.html`, `vapore.html`, `cncfresa.html`, `cnctornio.html`, `statistica.html`: le altre
+- `ingranaggi.html`, `frizione.html`, `trazione.html`, `flessione.html`, `pneumatica.html`, `paranco.html`, `martinetto.html`, `puntone.html`, `bronzina.html`, `guarnizioni.html`, `catena.html`, `riduttore.html`, `fresatura.html`, `rettifica.html`, `cicli.html`, `oleodinamica.html`, `calore.html`, `combustione.html`, `gas.html`, `motori.html`, `vapore.html`, `cncfresa.html`, `cnctornio.html`, `statistica.html`, `gantt.html`: le altre
 
 ## Pubblicare con GitHub Pages
 Le istruzioni sono nel README principale del repository.
