@@ -31,3 +31,8 @@ export class Prova {
   risultato() { return { n: this.prog, m: { ...this.m }, err: this.err, u: this.u }; }
 }
 export const riassunto = i => `Tornire ${PEZZI[i.pezzo]} in ${D.materiali[i.mat].nome}: da Ø${i.D0} a Ø${i.d}, lungo ${i.L} mm, R_t al massimo ${String(i.Rt).replace('.', ',')} µm, tornio da ${String(i.P).replace('.', ',')} kW, autocentrante fino a ${i.nmax} giri/min, al massimo ${String(i.tm).replace('.', ',')} min.`;
+
+// Programma del tornio, la riga in esecuzione e il suo significato
+export const programma = (inc, c) => [`G92 S${c.lim}`, `G96 S${c.vt} M3`, `G0 X${inc.d} Z2`, `G1 Z-${inc.L} F${String(c.f)}`, `G0 X${inc.d + 4} Z0`, `G1 X0 F${String(c.f)}`].map((r, i) => `N${(i + 1) * 10} ${r}`);
+export const rigaDi = u => u <= 0 ? 0 : u < 1 ? 3 : 5;
+export const spiegaRiga = (inc, c, k) => [`Limite: il mandrino non può superare ${c.lim} giri al minuto.`, `Tiene la velocità di taglio a ${c.vt} m/min: più il diametro è piccolo, più il pezzo gira.`, 'Rapido: si avvicina al pezzo senza tagliare.', `Tornisce il diametro ${inc.d}, avanzando di ${String(c.f).replace('.', ',')} mm a ogni giro.`, 'Rapido: si porta davanti alla faccia.', 'Spiana la faccia fino al centro. Il diametro cala: guarda i giri.'][k];

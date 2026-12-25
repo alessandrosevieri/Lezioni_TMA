@@ -11,6 +11,7 @@ function sposta(C, dx, dy) { const b = C.S.banco, c = P3.capo; if (!c) return; c
 function passa(C) { const b = C.S.banco; b.capo = null; b.passo++; Su.colpo(); if (!manca(C)) { Su.ok(); avvisa(`Fune passata: ${C.S.cfg.n === 1 ? 'un tiro porta' : C.S.cfg.n + ' tiri portano'} il carico.`); } C.salva(); C.corpo(); C.posa(); C.segni(); }
 const freccia = su => C => { if (manca(C)?.su === su) passa(C); else { Su.no(); avvisa(su ? 'Adesso la fune va in basso.' : 'Adesso la fune va in alto.'); } };
 missione({
+  ritmo: false,
   id: 'paranco', DATI: D, TESTI, SCHEDE, SCOPO, F, passi, oss: ['m', 'F', 'h', 'r', 'Smax'], attesa: { ok: .7, pesante: .4, corta: .9 }, nonRotti: ['pesante', 'corta'],
   previsioni: [['ok', 'Sì, li fa tutti'], ['pesante', 'Non riesco a girare'], ['fune', 'Si rompe la fune'], ['corta', 'Il tamburo si riempie']],
   misure: { m: { nome: 'm', un: 'kg', str: 'bilancia', val: i => i.m }, F: { nome: 'F mano', un: 'N', str: 'mano', val: i => i.Fmano }, h: { nome: 'h', un: 'm', dec: 1, str: 'metro', val: i => i.h }, r: { nome: 'r tamburo', un: 'mm', str: 'tamburo', val: () => D.raggio }, Smax: { nome: 'fune sul tamburo', un: 'm', str: 'tamburo', nascosto: 1, val: i => i.Smax } },

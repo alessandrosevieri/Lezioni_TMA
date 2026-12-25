@@ -18,7 +18,7 @@ function guida(C, monta) {
   return monta(`La media cadrebbe a ${cs(v.m)} centesimi: porta il registro verso ${q.reg > c.reg ? 'il più' : 'il meno'}.`, [`[data-sposta=reg][data-d="${q.reg > c.reg ? 1 : -1}"]`]);
 }
 missione({
-  id: 'statistica', DATI: D, TESTI, SCHEDE, SCOPO, F, passi, oss: ['s1', 'T', 'tm'], attesa: { ok: .8, spostata: .9, larga: .9, usura: .9, lenta: .7 }, nonRotti: ['spostata', 'larga', 'usura', 'lenta'], vistaInizio: 'banco', vistaProva: 'prova', vistaFine: 'prova',
+  id: 'statistica', DATI: D, TESTI, SCHEDE, SCOPO, F, passi, oss: ['s1', 'T', 'tm'], attesa: { ok: .8, spostata: .9, larga: .9, usura: .9, lenta: .7 }, ritmo: false, rivedi: false, nonRotti: ['spostata', 'larga', 'usura', 'lenta'], vistaInizio: 'banco', vistaProva: 'prova', vistaFine: 'prova',
   incarico() { tr = null; },
   previsioni: [['ok', 'Sì, dentro il limite'], ['spostata', 'Scarti tutti da una parte'], ['larga', 'Scarti da tutte e due le parti'], ['usura', 'Alla fine l’utensile è consumato'], ['lenta', 'Il lotto non finisce in tempo']],
   misure: { N: { nome: 'N', un: 'spine', str: 'campione', val: () => D.campione }, s1: { nome: 'Σ(f · c)', un: 'centesimi', str: 'campione', val: i => conti(i).s1 }, s2: { nome: 'Σ(f · c²)', un: 'centesimi²', str: 'campione', val: i => conti(i).s2 }, T: { nome: 'T', un: 'centesimi', str: 'disegno', val: i => i.T }, pm: { nome: 'scarti ammessi', un: '%', dec: 1, str: 'turno', nascosto: 1, val: i => i.pm }, tm: { nome: 'ore', un: 'h', str: 'turno', nascosto: 1, val: i => i.tm } }, dip: { xm: [], s: [], z: [], pc: [], k: [] },

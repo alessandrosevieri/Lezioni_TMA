@@ -8,6 +8,7 @@ import { nuove, sbaglio, persi, indice, elenco, regole, esitoVerifica, REGOLE } 
 import { S as Su, suono, sveglia } from './suono.js';
 import { decodifica, confronta, linkSfida, pulisci } from './sfida.js';
 import { riprendibile } from './comune.js';
+import { ritmo } from './ritmo.js';
 
 const $ = s => document.querySelector(s), C = D.gru, GR = 180 / Math.PI, Q = new URLSearchParams(location.search);
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
@@ -205,7 +206,7 @@ const istantanea = c => ({ t: c.t, fase: c.fase, lambda: c.lambda, alfa: c.alfa,
 let accum = 0, poi = 0, pompaT = 0;
 function passaTempo(dt) {
   if (!col) return; const c = col, attivo = !c.esito || (c.cadendo && !c.fermo) || poi > 0; if (!attivo) return; sc.muove = true;
-  const lento = c.cadendo ? .32 : c.esito ? .5 : c.snervo && c.sigma > D.acciaio.ReL ? .5 : 1; accum += Math.min(dt, .05) * lento * veloce; let i = 0;
+  const lento = c.cadendo ? .32 : c.esito ? .5 : c.snervo && c.sigma > D.acciaio.ReL ? .5 : 1; accum += Math.min(dt, .05) * lento * veloce * rit; let i = 0;
   while (accum >= F.PASSO && i++ < 40 * veloce) { c.passo(tenuti); accum -= F.PASSO; }
   if (c.esito && !(c.cadendo && !c.fermo)) { if (!poi) poi = 1.1; else { poi -= dt * veloce; if (poi <= 0) { poi = 0; finito(); return; } } }
   if (c.cadendo && !c.vista) { c.vista = 1; sc.vista(c.corsa > .6 ? 'fuori' : 'caduta'); } if (c.corsa > .5 && !c.cadendo && !c.vista) { c.vista = 1; sc.vista('fuori'); }
@@ -287,7 +288,9 @@ function clic(e) {
 }
 function tieni(k, v) { if (v) sveglia(); if (tenuti[k] !== v) { tenuti[k] = v; if (v) pompaT = .5; } }
 
+let rit = 1;   // velocità scelta dallo studente
 function ciclo(t) {
+  rit = ritmo(S && col && S.scheda !== 'capisci' ? 'prova' : null, 1);
   const dt = Math.min(.1, (t - (ciclo.t || t)) / 1000); ciclo.t = t; if (!document.hidden && S && !S.fatto) S.tempo += dt; sc.muove = false; passaTempo(dt);
   if (film?.va && S.scheda === 'capisci') { film.i += dt * 40 * .3 * veloce; if (film.i >= film.q.length - 1) { film.i = film.q.length - 1; film.va = false; } mostraFilm(); }
   if (sc.disegna(dt)) segni(); requestAnimationFrame(ciclo);

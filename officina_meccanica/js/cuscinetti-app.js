@@ -14,6 +14,7 @@ import { S as Su, suono, sveglia, motore } from './suono.js';
 import { decodifica, confronta, linkSfida, pulisci } from './sfida.js';
 import { $, esc, memoria, dito, avvisa, foglio } from './comune.js';
 import { riprendibile } from './comune.js';
+import { ritmo } from './ritmo.js';
 
 const Q = new URLSearchParams(location.search), memo = memoria('cuscinetti.'), V = (x, y, z = 0) => new THREE.Vector3(x, y, z), GR = 180 / Math.PI, mm = x => num(x * 1000);
 const LIVELLI = { osservazione: 'Osservazione', guidato: 'Calcolo guidato', libero: 'Calcolo libero' };
@@ -126,7 +127,7 @@ let accum = 0, poi = 0, batti = 0, pz = null, bt = null;
 function forzeOra(p) { if (!bn.sforzi || p.esito && p.esito !== 'ok' && p.giri < .05) { sc.forze(); return; } const R = F.reazioniDi(inc), at = x => V(X(x), Y0, 0), giu = V(0, -1, 0), su = V(0, 1, 0), bs = inc.mezzo ? su : giu, l = [{ n: inc.Q, p: at(inc.xP), dir: giu, col: 0xff7d6b, t: 'cinghia' }, { n: R.A, p: at(inc.A), dir: su, col: 0x66c28a, t: 'R_A' }, { n: R.B, p: at(inc.B), dir: bs, col: 0x66c28a, t: 'R_B' }, { n: inc.Fa, p: V(X(.75), Y0, 0), dir: V(-1, 0, 0), col: 0xff7d6b, t: 'spinta F_a' }]; sc.forze(l, .22 / Math.max(2500, inc.Q)); }
 function accusa(l) { S.accusa = l; S.previsto = l; pr = null; motore(0, 0); S.scheda = 'indagine'; monta3d(); sc.vista('reperto'); Su.scatto(); salva(); disegna(); }
 function passaTempo(dt) {
-  if (press) { passaPressa(dt); motore(0, 0); return; } if (!pr) { motore(0, 0); return; } const p = pr; if (p.finita) { motore(0, 0); return; } sc.muove = true; if (!p.demo && p.ore > (S.ore || 0) * 1.15 + 1) { S.ore = p.ore; salva(); } accum += Math.min(dt, .05) * (p.esito && p.esito !== 'ok' ? .4 : 1) * veloce; let i = 0; while (accum >= F.PASSO && i++ < 60 * veloce) { p.passo({ durata: !!tenuti.durata && !p.demo }); accum -= F.PASSO; }
+  if (press) { passaPressa(dt); motore(0, 0); return; } if (!pr) { motore(0, 0); return; } const p = pr; if (p.finita) { motore(0, 0); return; } sc.muove = true; if (!p.demo && p.ore > (S.ore || 0) * 1.15 + 1) { S.ore = p.ore; salva(); } accum += Math.min(dt, .05) * (p.esito && p.esito !== 'ok' ? .4 : 1) * veloce * rit; let i = 0; while (accum >= F.PASSO && i++ < 60 * veloce) { p.passo({ durata: !!tenuti.durata && !p.demo }); accum -= F.PASSO; }
   if (p.demo) { p.danno[inc.guasto] = .92; p.danno[inc.guasto === 'A' ? 'B' : 'A'] = .12; } if (p.esito) { poi += dt * veloce; if (poi > (p.esito === 'ok' ? .8 : 1.7)) { poi = 0; p.finita = true; fine(); return; } }
   posa3d(p); sc.sporca(); motore(p.giri, .25); batti += dt; const q = p.demo ? Math.min(1, (F.rumore(inc, S.steto, p.danno) - .6) / 8.5) : Math.max(p.danno.A, p.danno.B) ** 3; if (batti > .13 && p.giri > .5) { batti = 0; q > .12 ? Su.gratta(q) : Su.fruscio(q); } for (const e of p.eventi.splice(0)) ({ avvio: Su.stacco, grippa: Su.schianto }[e] || (() => 0))(); forzeOra(p); aggiornaProva();
 }
@@ -184,7 +185,9 @@ function clic(e) {
   else if (d.str) { if (d.str === 'metro') { metro = !metro; primo = null; } else if (d.str === 'ambiente') { S.amb = 1; Su.bip(); salva(); avvisa(`Attorno alla macchina: ${D.ambienti[inc.amb].nome}.`); } else { const k = { calibro: 'd', giri: 'n', tiro: 'mQ', targa: 'kW', spinta: 'Fa' }[d.str]; annota(k); if (k === 'kW') annota('Dp'); avvisa({ d: `L’albero misura ${inc.d} mm.`, n: `Gira a ${num(inc.n)} giri al minuto.`, mQ: `La cinghia tira l’albero con ${num(inc.Q)} N.`, Fa: `Spinta lungo l’asse: ${num(inc.Fa)} N.`, kW: `Motore da ${num(inc.kW, 1)} kW, puleggia da ${inc.Dp} mm.` }[k]); if (S.liv !== 'osservazione' && 'n' in S.mis && 'Fa' in S.mis) metro = true; } disegnaCorpo(); segni(); }
   else if (d.passo) { S.passo = +d.passo; S.posto = null; disegnaCorpo(); } else if (d.form) { const p = P()[S.passo], st = S.calc[p.id] ||= {}; st.f = +d.form; st.msg = ''; st.posti = {}; if (p.formule[st.f].ok) Su.bip(); else { sbaglio(S, 'formula', p.id); Su.no(); } salva(); disegna(); } else if (d.posto) { const st = S.calc[P()[S.passo].id]; if (st.posti) delete st.posti[d.posto]; S.posto = d.posto; disegnaCorpo(); } else if (d.dato) scegliDato(d.dato); else if (d.prev) inizia(d.prev);
 }
+let rit = 1;   // velocità scelta dallo studente
 function ciclo(t) {
+  rit = ritmo(S && pr && !pr.demo && !pr.finita && !['indagine', 'capisci'].includes(S.scheda) ? 'prova' : null, 1);
   const dt = Math.min(.1, (t - (ciclo.t || t)) / 1000); ciclo.t = t; if (!document.hidden && S && !S.fatto) S.tempo += dt; if (document.hidden) motore(0, 0); sc.muove = false; if (!['indagine', 'capisci'].includes(S.scheda)) passaTempo(dt); else motore(0, 0);
   if (S.scheda === 'capisci' && film?.dem) { film.dem.ang += dt * 1.1; posa3d(film.dem); sc.sporca(); } if (sc.disegna(dt)) segni(); requestAnimationFrame(ciclo);
 }

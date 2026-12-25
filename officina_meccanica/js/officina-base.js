@@ -8,6 +8,7 @@ import { controlla, num } from './blocco.js';
 import { nuove, sbaglio, persi, indice, elenco, regole, esitoVerifica, REGOLE } from './penalita.js';
 import { S as Su, suono, sveglia, motore } from './suono.js';
 import { decodifica, confronta, linkSfida, pulisci } from './sfida.js';
+import { ritmo } from './ritmo.js';
 import { $, esc, memoria, dito, avvisa, foglio, riprendibile } from './comune.js';
 export { THREE, num, Su, $, esc, dito, avvisa, foglio, motore, sbaglio };
 export const V = (x, y, z = 0) => new THREE.Vector3(x, y, z);
@@ -17,16 +18,17 @@ const TAB = [['misura', 'Misura'], ['monta', 'Scegli'], ['calcola', 'Calcola'], 
 export async function missione(M) {
   if (!await consenti(M.id)) return;
   const { DATI: D, TESTI, SCHEDE, SCOPO, F } = M, Q = new URLSearchParams(location.search), memo = memoria(M.id + '.'), prese = {}, tenuti = {};
-  let S, inc, sc, pr = null, film = null, sfida = null, docente = false, veloce = 1;
+  let S, inc, sc, pr = null, rv = null, film = null, sfida = null, docente = false, veloce = 1;
   const ver = () => F.verifica(inc, S.cfg), P = () => M.passi(inc, S.cfg);
-  const C = { get S() { return S; }, get inc() { return inc; }, get sc() { return sc; }, get pr() { return pr; }, get film() { return film; }, get v() { return ver(); }, D, F, tenuti, oss: () => S.liv === 'osservazione', lib: () => S.liv === 'libero' || (!!S.ver && S.liv !== 'osservazione') };
+  const dida = document.createElement('div'); dida.className = 'dida'; dida.hidden = true; $('.scena').append(dida);
+  const C = { get S() { return S; }, get inc() { return inc; }, get sc() { return sc; }, get pr() { return rv || pr; }, get film() { return film; }, get v() { return ver(); }, D, F, tenuti, oss: () => S.liv === 'osservazione', lib: () => S.liv === 'libero' || (!!S.ver && S.liv !== 'osservazione') };
 
   // ---------- Stato ----------
   const salva = C.salva = () => memo.scrivi(S.ver ? 'ver.' + S.ver : 'ripresa', { ...S, sfida, docente });
   function nuovo(n, liv, extra = {}) { inc = F.incarico(n, liv); S = { n, liv, cfg: { ...inc.vecchio }, ini: {}, accusa: null, mis: {}, calc: {}, passo: 0, scheda: 'inizio', prove: 0, rotture: 0, aiuti: {}, pen: nuove(), ver: null, tempo: 0, vincolo: null, fatto: null, prev: null, banco: null, visti: {}, mossi: {}, provMax: D.montaggiMax || 4, ...extra }; prepara(); }
   function monta3d() { M.monta(C); $('[data-vista=vicino]') && ($('[data-vista=vicino]').hidden = !['indagine', 'capisci'].includes(S.scheda)); posa(); }
-  const posa = C.posa = () => { M.posa(C, pr || film); sc?.sporca(); };
-  function prepara() { inc = F.incarico(S.n, S.liv); pr = null; film = null; S.forze = 0; M.incarico?.(C); monta3d(); sc.forze(); sc.vista(S.scheda === 'inizio' ? M.vistaInizio || 'insieme' : 'insieme', true); if (S.scheda === 'indagine') sc.vista('vicino', true); if (S.inCorso && S.scheda === 'collauda') { riprendi(); return; } if (S.scheda === 'capisci') mostraFine(); salva(); disegna(); }
+  const posa = C.posa = () => { M.posa(C, rv || pr || film); sc?.sporca(); };
+  function prepara() { basta(); inc = F.incarico(S.n, S.liv); pr = null; film = null; S.forze = 0; M.incarico?.(C); monta3d(); sc.forze(); sc.vista(S.scheda === 'inizio' ? M.vistaInizio || 'insieme' : 'insieme', true); if (S.scheda === 'indagine') sc.vista('vicino', true); if (S.inCorso && S.scheda === 'collauda') { riprendi(); return; } if (S.scheda === 'capisci') mostraFine(); salva(); disegna(); }
 
   // ---------- Taccuino ----------
   const MIS = M.misure, FIS = M.fissi || {}, attuale = k => (MIS[k] || FIS[k]).val(inc, S.cfg, S), haDato = C.haDato = k => k in FIS || (k in S.mis && S.mis[k] === attuale(k));
@@ -37,7 +39,7 @@ export async function missione(M) {
   const mancanti = C.mancanti = () => S.liv === 'osservazione' ? 0 : P().filter(p => !fatto(p.id)).length;
 
   // ---------- Scelte ----------
-  function imposta(k, v) { S.mossi[k] = 1; S.rimedia = null; if (S.cfg[k] !== v) { S.cfg[k] = v; S.prev = null; Su.scatto(); monta3d(); } salva(); disegnaCorpo(); segni(); }
+  function imposta(k, v) { S.mossi[k] = 1; S.ult = k; S.rimedia = null; if (S.cfg[k] !== v) { S.cfg[k] = v; S.prev = null; Su.scatto(); monta3d(); } salva(); disegnaCorpo(); segni(); }
   function sceltaHtml(q) {
     const voci = q.voci(inc), v = S.cfg[q.k]; if (q.passo) { const b = (n, t) => `<button data-sposta="${q.k}" data-d="${n}" ${(n < 0 ? v <= voci[0] : v >= voci.at(-1)) ? 'disabled' : ''} aria-label="${n > 0 ? 'più' : 'meno'} ${Math.abs(n)}, ${q.tit}">${t}</button>`, g = voci.length > 40; return `<div class="riga"><span><b>${q.tit}</b>${q.nota ? `<small>${q.nota}</small>` : ''}</span><div class="passo">${g ? b(-10, '−10') : ''}${b(-1, '−')}<output data-out="${q.k}">${v}</output>${b(1, '+')}${g ? b(10, '+10') : ''}</div></div>`; }
     return `<div class="tit">${q.tit}</div><div class="scelta">${voci.map(x => `<button data-set="${q.k}" data-v="${x}" aria-pressed="${v === x}"><b>${q.nome ? q.nome(x) : String(x).replace('.', ',')}</b>${q.sotto ? q.sotto(x, inc) : ''}</button>`).join('')}</div>`;
@@ -69,17 +71,19 @@ export async function missione(M) {
     const f = $('#fascia'), r = []; if (sfida) r.push(`Da battere: ${esc(sfida.nome)}, indice ${sfida.ind} (${num(sfida.kg, 1)} kg, ${num(sfida.eur)} €)`); if (S.vincolo) r.push(S.vincolo.testo); f.hidden = !r.length; f.textContent = r.join(' · '); disegnaCorpo(); segni(); sc.sporca();
   }
   C.disegna = disegna; const disegnaCorpo = C.corpo = () => { $('#corpo').innerHTML = CORPI[S.scheda](); aggiorna(); adesso(); };
-  const scrivi = (q, t, c) => { const e = $(q); if (e) { if (e.textContent !== t) e.textContent = t; if (c !== undefined) e.className = c; } }, aggiorna = C.aggiorna = () => { M.letture?.(C, scrivi); const pa = $('#pausa'); if (pa && pr) pa.hidden = !!tenuti.durata || !(pr.prog > 0) || !!pr.esito; };
+  const scrivi = (q, t, c) => { const e = $(q); if (e) { if (e.textContent !== t) e.textContent = t; if (c !== undefined) e.className = c; } }, aggiorna = C.aggiorna = () => { M.letture?.(C, scrivi); const di = M.didascalia?.(C) || ''; if (dida.innerHTML !== di) dida.innerHTML = di; dida.hidden = !di; const pa = $('#pausa'); if (pa && pr) pa.hidden = !!tenuti.durata || !(pr.prog > 0) || !!pr.esito; };
   function forzeSu(si) { $('#bForze').setAttribute('aria-pressed', !!si); S.forze = si ? 1 : 0; posa(); segni(); }
   function vai(id) {
-    if (S.inCorso && S.prev) { if (id !== 'collauda') avvisa(pr ? TESTI.finisciProva || 'Finisci la prova.' : 'Finisci il montaggio e fai la prova.'); else if (S.scheda !== 'collauda' || (!pr && !S.banco)) riprendi(); return; }
+    basta(); if (S.inCorso && S.prev) { if (id !== 'collauda') avvisa(pr ? TESTI.finisciProva || 'Finisci la prova.' : 'Finisci il montaggio e fai la prova.'); else if (S.scheda !== 'collauda' || (!pr && !S.banco)) riprendi(); return; }
     if (id !== 'collauda') { pr = null; S.banco = null; } film = null; S.scheda = id; if (id === 'calcola' && S.liv === 'guidato') { const q = P().findIndex(p => !fatto(p.id)); if (q >= 0) S.passo = q; } S.passo = Math.min(S.passo, P().length - 1); forzeSu(false); monta3d(); sc.vista('insieme'); salva(); disegna(); $('#corpo').scrollTop = 0;
   }
   C.vai = vai; const riquadro = () => S.ver ? '' : M.riquadro?.(C) || '';
+  // La prima scena finisce quando compare la domanda: da lì si può rivedere tutto da capo
+  const iniHtml = () => { const h = M.inizio(C); return h + (M.rivedi !== false && (M.visto ? M.visto(C) : h.includes('data-acc')) ? '<button class="secondario" data-az="riguarda">Rivedi la scena da capo</button>' : M.ritmo === false ? '' : '<p class="tenue" style="margin-top:10px">Vuoi più tempo? Rallenta la scena con i pulsanti «Velocità».</p>'); }, iniFinito = () => M.visto ? M.visto(C) : !!$('#corpo [data-acc]');
   const CORPI = {
-    inizio: () => `${M.inizio(C)}<button class="scopo" data-az="scopo">${SCOPO.breve} <u>Leggi</u></button>`, indagine: () => M.indagine(C),
+    inizio: () => `${iniHtml()}<button class="scopo" data-az="scopo">${SCOPO.breve} <u>Leggi</u></button>`, indagine: () => M.indagine(C),
     misura: () => `<div class="strumenti">${M.strumenti.filter(s => !s.se || s.se(C)).map(s => `<button data-str="${s.id}">${s.t}</button>`).join('')}</div><div class="taccuino"><h2>Taccuino</h2><div class="gett">${gettoni('span') || '<span class="tenue">Ancora vuoto.</span>'}</div></div>${M.sottoMisura?.(C) || ''}<button class="secondario" data-az="dati">Dati dell’incarico</button>`,
-    monta() { const v = ver(), m = v.perche, os = C.oss(); return `${riquadro()}${M.scelte.filter(q => !q.se || q.se(C)).map(sceltaHtml).join('')}${m ? `<div class="resp">${m}</div>` : ''}${os ? M.osserva?.(C, v) || '' : ''}<div class="somma"><div><span>Peso</span> ${num(v.peso, v.peso < 10 ? 2 : 1)} kg</div><div><span>Costo</span> ${num(v.costo)} €</div></div><button class="secondario" data-scheda="${os ? 'collauda' : 'calcola'}">${os ? 'Vai al collaudo' : 'Fai i conti'}</button>`; },
+    monta() { const v = ver(), m = v.perche, os = C.oss(); return `${riquadro()}${M.sopraScelte?.(C) || ''}${M.scelte.filter(q => !q.se || q.se(C)).map(sceltaHtml).join('')}${m ? `<div class="resp">${m}</div>` : ''}${os ? M.osserva?.(C, v) || '' : ''}<div class="somma"><div><span>Peso</span> ${num(v.peso, v.peso < 10 ? 2 : 1)} kg</div><div><span>Costo</span> ${num(v.costo)} €</div></div><button class="secondario" data-scheda="${os ? 'collauda' : 'calcola'}">${os ? 'Vai al collaudo' : 'Fai i conti'}</button>`; },
     calcola: () => S.liv === 'libero' ? calcoloLibero() : calcoloGuidato(),
     collauda() {
       const mk = mancanti(); if (S.ver && mk && !pr && !S.banco) return `<p class="dice">Il collaudo si apre quando i calcoli sono finiti.</p><p>${mk === 1 ? 'Manca un conto.' : `Mancano ${mk} conti.`}</p><button class="primario" data-scheda="calcola">Vai ai calcoli</button>`;
@@ -118,17 +122,23 @@ export async function missione(M) {
   C.adesso = adesso;
 
   // ---------- Banco e collaudo ----------
-  let accum = 0, poi = 0, ripeti = 0;
+  let accum = 0, poi = 0, ripeti = 0, resto = 0;
+  // Rivedere la rottura: gli ultimi due secondi della stessa prova, al rallentatore. Non conta come montaggio
+  const basta = () => { if (rv) { rv = null; S.banco = null; motore(0, 0); } };
+  function rivedi() { basta(); film = null; S.banco = { ...S.ultimo.banco }; const a = M.prova(C); let n = 0; while (!a.esito && n < 60000) { a.passo({ durata: true }); n++; } const b = M.prova(C); for (let i = 0; i < n - 240; i++) b.passo({ durata: true }); if (b.eventi) b.eventi.length = 0; rv = b; accum = poi = 0; forzeSu(false); monta3d(); sc.vista(M.vistaProva || 'insieme'); aggiorna(); }
+  function passaRivedi(dt) { const p = rv, r = ritmo('rivedi', .25); sc.muove = true; accum += Math.min(dt, .05) * veloce * r; let i = 0; while (accum >= F.PASSO && i++ < 60 * veloce) { p.passo({ durata: true }); accum -= F.PASSO; } posa(); M.suona?.(C, p, dt * r); if (p.esito && (poi += dt * veloce * r) > Math.min(1, M.attesa?.[p.esito] ?? 1.6)) { poi = 0; basta(); mostraFine(); sc.vista(M.vistaFine || 'insieme'); aggiorna(); } }
   C.accusa = l => { S.accusa = l; pr = null; motore(0, 0); S.scheda = 'indagine'; monta3d(); sc.vista('vicino'); Su.scatto(); salva(); disegna(); $('#corpo').scrollTop = 0; };
   function inizia(prev) { const m = ver().perche; if (m) { avvisa('Così non si monta. ' + m, 5000); return; } if (mancanti()) { if (S.ver) return; S.pen.caso++; } S.inCorso = 1; S.prev = prev; S.prog = 0; S.partita = 0; pr = null; S.banco = M.banco.nuovo(C); monta3d(); sc.vista('banco'); salva(); disegna(); }
   // Dopo un'uscita o una pagina ricaricata: stesso punto del montaggio e della prova. L'esito non cambia, quindi non si paga nulla
   function riprendi() { S.scheda = 'collauda'; if (!S.banco) { S.inCorso = 0; S.prev = null; } else if (S.partita) allaProva(S.prog || 0); else { monta3d(); sc.vista('banco'); } salva(); disegna(); }
-  function allaProva(prog) { pr = M.prova(C); if (prog > 0) { for (let i = 0; i < 12000 && !pr.esito && pr.prog < prog; i++) pr.passo({ durata: true }); if (pr.eventi) pr.eventi.length = 0; } monta3d(); sc.vista(M.vistaProva || 'insieme'); }
+  function allaProva(prog) { pr = M.prova(C); if (prog > 0) { for (let i = 0; i < 12000 && !pr.esito && pr.prog < prog; i++) pr.passo({ durata: true }); if (pr.eventi) pr.eventi.length = 0; } pr.via = prog > 0; monta3d(); sc.vista(M.vistaProva || 'insieme'); }
   C.parti = () => { S.partita = 1; allaProva(0); salva(); disegna(); };
   function passaTempo(dt) {
-    const t = M.tieni || {}; for (const k in t) if (tenuti[k] && !pr && (ripeti += dt) > .35) { for (let i = 0; ripeti > .35 && i < 8; i++) { ripeti -= t[k].ogni || .06; t[k].fa(C); } posa(); aggiorna(); segni(); adesso(); }
-    if (!pr) { M.battito?.(C, dt * veloce); return; } const p = pr; if (p.finita) { motore(0, 0); return; } sc.muove = true; if (p.prog > (S.prog || 0) * 1.15 + 1e-3) { S.prog = p.prog; salva(); } accum += Math.min(dt, .05) * veloce; let i = 0; while (accum >= F.PASSO && i++ < 60 * veloce) { p.passo({ durata: !!tenuti.durata }); accum -= F.PASSO; }
-    if (p.esito) { poi += dt * veloce; if (poi > (M.attesa?.[p.esito] ?? 1.6)) { poi = 0; p.finita = true; fine(); return; } } posa(); M.suona?.(C, p, dt); aggiorna();
+    const t = M.tieni || {}, prima = !pr && S.scheda === 'inizio' && M.ritmo !== false && !iniFinito(), rI = pr ? 1 : ritmo(prima ? 'inizio' : null, .5); for (const k in t) if (tenuti[k] && !pr && (ripeti += dt * rI) > .35) { for (let i = 0; ripeti > .35 && i < 8; i++) { ripeti -= t[k].ogni || .06; t[k].fa(C); } posa(); aggiorna(); segni(); adesso(); }
+    if (!pr) { // il ritmo vale solo per la prima scena: al banco le mani restano veloci. Passi mai più lunghi del solito
+      if (!prima) { M.battito?.(C, dt * veloce); return; } resto += dt * veloce * rI; if (resto >= 1 / 120) { const q = resto; resto = 0; M.battito?.(C, q); } return; }
+    const p = pr; if (p.finita) { ritmo(null); motore(0, 0); return; } const rit = ritmo('prova', M.ritmoProva || 1); if (!p.via) { if (!tenuti.durata) { motore(0, 0); return; } p.via = true; accum = 0; } sc.muove = true; if (p.prog > (S.prog || 0) * 1.15 + 1e-3) { S.prog = p.prog; salva(); } accum += Math.min(dt, .05) * veloce * rit; let i = 0; while (accum >= F.PASSO && i++ < 60 * veloce) { p.passo({ durata: !!tenuti.durata }); accum -= F.PASSO; }
+    if (p.esito) { poi += dt * veloce * rit; if (poi > (M.attesa?.[p.esito] ?? 1.6)) { poi = 0; p.finita = true; fine(); return; } } posa(); M.suona?.(C, p, dt * rit); aggiorna();
   }
   function fine() {
     const p = pr, v = F.verifica(inc, S.cfg), u0 = p.risultato(), vinc = F.rispetta(S.vincolo, v, S.cfg), ok = p.esito === 'ok' && vinc; S.prove++; if (!['ok', 'giri', ...(M.nonRotti || [])].includes(p.esito)) S.rotture++; S.visti[p.esito] = 1; const giusta = S.prev === p.esito, L = P(), nec = S.liv === 'osservazione' ? M.oss.filter(k => k in S.mis).length / M.oss.length : L.filter(q => fatto(q.id)).length / L.length, ind = indice(S, { ok, costo: inc.minimi.costo / v.costo, peso: inc.minimi.peso / v.peso, frazione: nec, giusta }); S.inCorso = 0; S.partita = 0;
@@ -142,7 +152,7 @@ export async function missione(M) {
     let h = `<h2 class="esito ${buono ? 'v' : 'r'}">${e.t}</h2><p>${e.d}</p>${!buono && !S.ver && TESTI.rimedi[u.esito] ? `<div class="resp"><b>Come rimediare.</b> ${TESTI.rimedi[u.esito]}</div>` : ''}${!buono && !S.ver && r.causa ? `<p>${r.causa}</p>` : ''}<table><tr><th></th><th style="text-align:right">Serve</th><th style="text-align:right">Hai</th></tr>${r.righe.map(([a, b, c, o]) => `<tr><td>${a}</td><td class="n">${b}</td><td class="n ${o ? '' : 'r'}">${c}</td></tr>`).join('')}</table>${r.nota ? `<p class="tenue">${r.nota}</p>` : ''}<p class="tenue">Avevi previsto: ${N[u.prev]}. ${u.giusta ? 'Previsione giusta.' : 'È andata diversamente.'}</p>`;
     if (S.ver && (buono || S.prove >= S.provMax)) return h + esitoVerifica(S, buono, u.ind);
     if (buono) { h += `<div class="indice"><b>${u.ind.totale}</b><span class="tenue">indice tecnico su 100</span></div><p class="tenue">${elenco(u.ind.voci)}</p>`; if (sfida) { const k = confronta(S.fatto, sfida); h += `<div class="resp ${k > 0 ? 'bene' : ''}">${k > 0 ? `Hai battuto ${esc(sfida.nome)}: ${S.fatto.ind} a ${sfida.ind}.` : k === 0 ? 'Pari esatto.' : `${esc(sfida.nome)} resta davanti: ${sfida.ind} a ${S.fatto.ind}.`}</div>`; } if (S.salito) h += `<div class="resp bene">Dal prossimo incarico passi a: ${LIVELLI[S.salito]}.</div>`; const vc = !S.vincolo && F.vincoloPer(inc, v, u.cfg); if (vc) h += '<button class="primario" data-az="migliora">Migliora: nuovo vincolo</button>'; h += `<button class="${vc ? 'secondario' : 'primario'}" data-az="sfida">Sfida un compagno</button><button class="secondario" data-az="ritenta">Cerca un indice più alto</button>${docente ? '' : '<button class="secondario" data-az="altro">Nuovo incarico</button>'}`; }
-    else h += `${S.costoRotture ? `<p class="tenue">Riparazioni finora: ${S.costoRotture} €.</p>` : ''}${finiti ? '<p>I montaggi sono finiti. Riparti con la stessa macchina.</p><button class="primario" data-az="daccapo">Ricomincia l’incarico</button>' : '<button class="primario" data-az="ripara">Rifai il montaggio</button><button class="secondario" data-az="aiuto">Dammi un aiuto</button>'}`; return h;
+    else h += `${S.costoRotture ? `<p class="tenue">Riparazioni finora: ${S.costoRotture} €.</p>` : ''}${(M.nonRotti || []).includes(u.esito) || u.esito === 'ok' ? '' : '<button class="secondario" data-az="rivedi">Rivedi al rallentatore</button>'}${finiti ? '<p>I montaggi sono finiti. Riparti con la stessa macchina.</p><button class="primario" data-az="daccapo">Ricomincia l’incarico</button>' : '<button class="primario" data-az="ripara">Rifai il montaggio</button><button class="secondario" data-az="aiuto">Dammi un aiuto</button>'}`; return h;
   }
 
   // ---------- Fogli ----------
@@ -159,6 +169,7 @@ export async function missione(M) {
   }
   const pulito = () => Object.assign(S, { prove: 0, rotture: 0, pen: nuove(), prev: null, costoRotture: 0 });
   const azioni = {
+    riguarda() { S.ini = {}; M.incarico?.(C); monta3d(); sc.vista(M.vistaInizio || 'insieme'); salva(); disegna(); $('#corpo').scrollTop = 0; }, rivedi,
     punti() { foglio(regole(S.ver)); }, dati, aiuto, sfida: apriSfida, scopo() { foglio(`<h2>Scopo dell’esercitazione</h2><p>Alla fine saprai:</p><ul>${SCOPO.saprai.map(x => `<li>${x}</li>`).join('')}</ul><h3>Argomenti</h3><p>${SCOPO.argomenti}</p><h3>Che cosa serve sapere prima</h3><p>${SCOPO.prima}</p>`); }, schede() { foglio('<h2>Schede tecniche</h2>' + SCHEDE.map(s => `<h3>${s.t}</h3><p>${s.d}</p>${s.f ? `<p class="formula">${s.f}</p>` : ''}`).join('')); }, casa() { location.href = '../'; },
     ricostruisci() { S.mossi = {}; vai('misura'); }, avanti() { S.passo++; S.posto = null; disegnaCorpo(); $('#corpo').scrollTop = 0; }, ripara() { S.rimedia = S.ultimo.esito === 'ok' ? null : S.ultimo.esito; S.prev = null; vai('monta'); },
     migliora() { S.rimedia = null; S.vincolo = F.vincoloPer(inc, F.verifica(inc, S.ultimo.cfg), S.ultimo.cfg); pulito(); vai('monta'); avvisa(S.vincolo.testo, 6000); }, ritenta() { pulito(); vai('monta'); },
@@ -171,7 +182,7 @@ export async function missione(M) {
     else if (d.passo) { S.passo = +d.passo; S.posto = null; disegnaCorpo(); } else if (d.form) { const p = P()[S.passo], st = S.calc[p.id] ||= {}; st.f = +d.form; st.msg = ''; st.posti = {}; if (p.formule[st.f].ok) Su.bip(); else { sbaglio(S, 'formula', p.id); Su.no(); } salva(); disegna(); } else if (d.posto) { const st = S.calc[P()[S.passo].id]; if (st.posti) delete st.posti[d.posto]; S.posto = d.posto; disegnaCorpo(); } else if (d.dato) scegliDato(d.dato); else if (d.prev) inizia(d.prev); else M.clic?.(C, d);
   }
   function ciclo(t) {
-    const dt = Math.min(.1, (t - (ciclo.t || t)) / 1000); ciclo.t = t; if (!document.hidden && S && !S.fatto) S.tempo += dt; if (document.hidden) motore(0, 0); sc.muove = false; if (!['indagine', 'capisci'].includes(S.scheda)) passaTempo(dt); else { motore(0, 0); if (film?.passo) { film.passo(dt); posa(); } }
+    const dt = Math.min(.1, (t - (ciclo.t || t)) / 1000); ciclo.t = t; if (!document.hidden && S && !S.fatto) S.tempo += dt; if (document.hidden) motore(0, 0); sc.muove = false; if (!['indagine', 'capisci'].includes(S.scheda)) passaTempo(dt); else if (rv) passaRivedi(dt); else { ritmo(null); motore(0, 0); if (film?.passo) { film.passo(dt); posa(); } }
     if (sc.disegna(dt)) segni(); requestAnimationFrame(ciclo);
   }
   const lascia = () => { let q = false; for (const k in tenuti) { q ||= tenuti[k] && k !== 'durata'; delete tenuti[k]; } if (q) { salva(); M.lascia?.(C); } }, via = () => { lascia(); if (!S) return; if (pr && !pr.finita && S.inCorso) S.prog = pr.prog; salva(); };
@@ -188,5 +199,5 @@ export async function missione(M) {
   const sf = Q.get('sfida') && decodifica(Q.get('sfida')), n = parseInt(Q.get('incarico')), liv = LIVELLI[Q.get('livello')] ? Q.get('livello') : null, rip = memo.leggi('ripresa', null);
   if (riprendibile(rip, sf, n, liv, Q.get('verifica'))) { sfida = sf || null; docente = !sf && n > 0; riprendiS(rip, 'Riprendi da dove eri rimasto.'); }
   else if (sf) { sfida = sf; nuovo(sf.n, sf.liv); } else if (Q.get('sfida')) { nuovo(1, 'osservazione'); avvisa('Il link della sfida è incompleto. Fattelo rimandare.', 6000); } else if (n > 0 && n < 100000) { docente = true; const tk = String(Q.get('verifica') || '').replace(/\W/g, '').slice(0, 12), chi = tk && [tk, n, liv || 'guidato'].join('.'), sal = chi && memo.leggi('ver.' + chi, null); if (sal?.n === n) riprendiS(sal, 'Verifica ripresa da dove eri rimasto.'); else nuovo(n, liv || 'guidato', { ver: chi || null, provMax: Math.min(9, Math.max(1, parseInt(Q.get('prove')) || D.montaggiMax || 4)) }); } else nuovo(rip?.scheda === 'capisci' ? 1 + Math.floor(Math.random() * 9999) : 1, memo.leggi('livello', 'osservazione'));
-  $('#caricamento').remove(); requestAnimationFrame(ciclo); if (Q.has('collaudo')) window.officina = { C, get S() { return S; }, get inc() { return inc; }, get pr() { return pr; }, sc, F, P, set veloce(v) { veloce = v; } };
+  $('#caricamento').remove(); requestAnimationFrame(ciclo); if (Q.has('collaudo')) window.officina = { C, get S() { return S; }, get inc() { return inc; }, get pr() { return pr; }, sc, F, P, set veloce(v) { veloce = v; }, batti: passaTempo, get rv() { return rv; } };
 }

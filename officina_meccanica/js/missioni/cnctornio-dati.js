@@ -10,9 +10,9 @@ export const SCOPO = { breve: 'Scopo: scegliere i parametri di un tornio CNC e c
 export const TESTI = {
   obiettivo: 'Scopri che cosa non va, poi correggi il programma per 200 pezzi.', domanda: 'Il tornio farà 200 pezzi buoni?', pulsante: 'Fai lavorare il tornio', finisciProva: 'Finisci la serie di pezzi.',
   adesso: {
-    avvia: 'Tieni premuto «Avvia» e guarda superficie e contagiri.', accusa: 'Che cosa è andato storto?', smonta: 'Leggi che cosa non va, poi premi «Correggi il programma».',
+    avvia: 'Leggi il programma, poi tieni premuto «Avvia». Guarda superficie e contagiri.', accusa: 'Che cosa è andato storto?', smonta: 'Leggi che cosa non va, poi premi «Correggi il programma».',
     str: { disegno: 'Premi «Disegno del pezzo»: diametri e rugosità.', mandrino: 'Premi «Targhetta del tornio»: potenza e giri dell’autocentrante.', tabella: 'Premi «Tabella del materiale».' },
-    scommetti: 'Prima di provare, scegli che cosa succederà.', chiudi: 'Chiudi il micrometro sul primo pezzo: gira il tamburo.', leggi: 'La frizione ha scattato: leggi il diametro e correggi.', correggi: 'Scrivi nel correttore la differenza con il segno giusto.', avvia2: 'Correttore scritto. Avvia la serie.', durata: 'Tieni premuto «Fai lavorare il tornio»: i pezzi scorrono veloci.', vaiCollauda: 'Il programma è pronto. Apri Collauda.'
+    scommetti: 'Prima di provare, scegli che cosa succederà.', chiudi: 'Chiudi il micrometro sul primo pezzo: gira il tamburo.', leggi: 'La frizione ha scattato: leggi il diametro e correggi.', correggi: 'Scrivi nel correttore la differenza con il segno giusto.', avvia2: 'Correttore scritto. Avvia la serie.', durata: 'Tieni premuto «Fai lavorare il tornio». Se lasci, si ferma e puoi guardare.', vaiCollauda: 'Il programma è pronto. Apri Collauda.'
   },
   esiti: {
     ok: { t: 'Serie promossa', d: '200 pezzi lisci e in quota.' }, ruvida: { t: 'La superficie è troppo ruvida', d: 'Avanzamento grande e punta piccola lasciano creste alte, come una filettatura.' }, ferma: { t: 'Il mandrino si è bloccato', d: 'Il taglio chiedeva più potenza di quella del motore.' }, vola: { t: 'Il pezzo è uscito dalle griffe', d: 'Vicino al centro G96 ha fatto salire troppo i giri: la forza centrifuga ha aperto le griffe. La porta ha fermato il pezzo.' },

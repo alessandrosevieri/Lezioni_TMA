@@ -13,6 +13,7 @@ function strofina(C, d) { const s = C.S.ini; if (s.dito >= 1) return; s.dito = M
 function avvita(C, mm) { const b = C.S.banco; if (!b || C.pr) return; const e = b.x; b.x = Math.max(0, Math.min(75, b.x + mm)); if (Math.floor(b.x) !== Math.floor(e)) Su.scatto(); if (b.x >= 75 && e < 75) avvisa('Molla a pacco: di più non si stringe.'); if (b.x <= 0 && e > 0) avvisa('Molla scarica: le ruote non premono.'); }
 const mano = C => C.S.scheda === 'inizio';
 missione({
+  ritmo: false,
   id: 'frizione', DATI: D, TESTI, SCHEDE, SCOPO, F, passi, oss: ['kW', 'n2', 'a', 'Rmax'], vistaInizio: 'banco', vistaProva: 'insieme', vistaFine: 'vicino', attesa: { ok: .8, giri: .8 }, nonRotti: [],
   previsioni: [['ok', 'Sì, tiene'], ['consuma', 'Si consuma il rivestimento'], ['perni', 'Cedono i supporti'], ['giri', 'Velocità sbagliata']],
   misure: { kW: { nome: 'P', un: 'kW', dec: 2, str: 'targa', val: i => i.kW }, n1: { nome: 'n₁', un: 'giri/min', str: 'targa', val: i => i.n1 }, n2: { nome: 'n₂', un: 'giri/min', str: 'macchina', val: i => i.n2 }, a: { nome: 'a', un: 'mm', str: 'interasse', val: i => i.a }, Rmax: { nome: 'R max', un: 'N', str: 'perni', nascosto: 1, val: i => i.Rmax }, f: { nome: 'f', un: '', dec: 2, str: 'tabella', val: (i, c) => D.materiali[c.mat].f }, q: { nome: 'q', un: 'N/mm', str: 'tabella', val: (i, c) => D.materiali[c.mat].q } },

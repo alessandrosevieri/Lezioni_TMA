@@ -103,6 +103,8 @@ Tutto è in `js/missioni/` (`gru-dati.js`, `albero-dati.js`, `cuscinetti-dati.js
 
 **Vapore:** valori da tabella con errore sotto l’1%. Rendimento della turbina fisso a 0,80, lavoro della pompa trascurato.
 
+**Velocità della scena:** ¼, ½ e normale cambiano solo la velocità con cui si guarda, non i risultati. La prima scena parte a metà.
+
 **CNC fresatrice:** un solo utensile e un contorno esterno. Il tempo usa il profilo più un tratto di ingresso. La profondità disegnata è solo accennata.
 
 **CNC tornio:** una passata di finitura e la sfacciatura. La rugosità è quella teorica, le righe disegnate sono ingrandite. Pressione di taglio e velocità sono valori tipici.

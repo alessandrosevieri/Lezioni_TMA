@@ -9,6 +9,7 @@ function gira(C, d) { const i = C.S.ini; if (i.visto || i.scende) return; const 
 function cuneo(C, mm) { const b = C.S.banco; b.a = Math.max(15, Math.min(160, b.a + mm)); b.f = 0; b.su = 0; }
 function premi(C, d) { const b = C.S.banco, v = C.v; if (b.fatto) return; const alza = F.alzaLeva(C.inc, b.a, v), mx = alza ? 1 : .12; b.prova = b.a; b.f = Math.min(mx, (b.f || 0) + d); b.su = alza * b.f / D.luce; if (!alza && b.f >= mx) { if (!b.pesa) { b.pesa = 1; b.poco = 0; Su.no(); avvisa('Tutto il tuo peso sulla leva, ma la macchina non si stacca.', 4000); C.corpo(); } } else if (alza && b.f >= 1) { if (alza >= D.luce) { b.fatto = 1; b.pesa = b.poco = 0; b.su = 1; Su.ok(); avvisa('Il martinetto è sotto.'); C.corpo(); C.segni(); } else if (!b.poco) { b.poco = 1; b.pesa = 0; Su.no(); avvisa(`Si alza di soli ${it(alza, 1)} mm: il martinetto non passa.`, 4000); C.corpo(); } } }
 missione({
+  ritmo: false,
   id: 'martinetto', DATI: D, TESTI, SCHEDE, SCOPO, F, passi, oss: ['m', 'F', 'Lv', 'Gm'], attesa: { ok: .7, duro: .4, scende: .5, lento: .6 }, nonRotti: ['duro', 'lento'],
   previsioni: [['ok', 'Sì, la tiene su'], ['duro', 'Non riesco a girare'], ['scende', 'La macchina scende da sola'], ['schiaccia', 'La vite si schiaccia'], ['lento', 'Servono troppi giri']],
   misure: { m: { nome: 'm', un: 'kg', str: 'targa', val: i => i.m }, F: { nome: 'F mano', un: 'N', str: 'mano', val: i => i.Fmano }, Lv: { nome: 'L leva', un: 'mm', str: 'palanchino', val: () => D.leva }, Gm: { nome: 'giri max', un: 'giri', str: 'orologio', nascosto: 1, val: i => i.giri } },

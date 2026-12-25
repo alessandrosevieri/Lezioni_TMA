@@ -13,6 +13,7 @@ import { S as Su, suono, sveglia, motore } from './suono.js';
 import { decodifica, confronta, linkSfida, pulisci } from './sfida.js';
 import { $, esc, memoria, dito, avvisa, foglio } from './comune.js';
 import { riprendibile } from './comune.js';
+import { ritmo } from './ritmo.js';
 
 const Q = new URLSearchParams(location.search), memo = memoria('albero.'), V = (x, y, z = 0) => new THREE.Vector3(x, y, z), GR = 180 / Math.PI, mm = x => num(x * 1000);
 const LIVELLI = { osservazione: 'Osservazione', guidato: 'Calcolo guidato', libero: 'Calcolo libero' };
@@ -140,7 +141,7 @@ const foto = p => ({ t: p.t, ang: p.ang, angP: p.angP, q: p.q, cade: p.cade, inc
 function forzeOra(p) { if (!bn.sforzi) return; const v = p.v, q = p.q, [y, z] = bn.dirR(v), d = V(0, y, z), r = F.reazioni(v.R * q, inc.xP, S.cfg.A, S.cfg.B), at = x => V(X(x), Y0, 0); if (p.esito === 'spezzato') { sc.forze(); return; } const l = [{ n: v.R * q, p: at(inc.xP), dir: d, col: 0xff7d6b, t: S.liv === 'libero' ? 'cinghia e volano' : 'cinghia' }]; ['A', 'B'].forEach((k, i) => { if (Math.abs(r[i]) > 30) l.push({ n: Math.abs(r[i]), p: at(S.cfg[k]), dir: d.clone().multiplyScalar(r[i] > 0 ? -1 : 1), col: 0x66c28a, t: 'supporto ' + k }); }); sc.forze(q > .03 ? l : [], .22 / Math.max(2500, v.R)); }
 let accum = 0, poi = 0;
 function passaTempo(dt) {
-  if (!pr) { motore(0, 0); return; } const p = pr; if (p.finita) { motore(0, 0); return; } sc.muove = true; const lento = p.esito === 'spezzato' ? .22 : 1; accum += Math.min(dt, .05) * lento * veloce; let i = 0; const cmd = { freno: p.auto ? (p.giri > .75 ? 1 : 0) : freno, durata: p.auto ? p.q > .98 : !!tenuti.durata }; while (accum >= F.PASSO && i++ < 60 * veloce) { p.passo(cmd); accum -= F.PASSO; }
+  if (!pr) { motore(0, 0); return; } const p = pr; if (p.finita) { motore(0, 0); return; } sc.muove = true; const lento = p.esito === 'spezzato' ? .22 : 1; accum += Math.min(dt, .05) * lento * veloce * rit; let i = 0; const cmd = { freno: p.auto ? (p.giri > .75 ? 1 : 0) : freno, durata: p.auto ? p.q > .98 : !!tenuti.durata }; while (accum >= F.PASSO && i++ < 60 * veloce) { p.passo(cmd); accum -= F.PASSO; }
   if (p.esito && (p.esito !== 'spezzato' || p.fermo)) { poi += dt * veloce; if (poi > .9) { poi = 0; p.finita = true; fine(); return; } }
   bn.posa(p, { sensore: S.scheda === 'collauda' && !S.extra ? xs : null }); sc.sporca(); if (p.film && (!p.film.length || p.t - p.film.at(-1).t > 1 / 40) && (p.q > .3 || p.esito)) { p.film.push(foto(p)); if (p.film.length > 520 && !p.esito) p.film.shift(); }
   motore(p.esito === 'spezzato' ? p.giri * .6 : p.giri, p.q); for (const e of p.eventi.splice(0)) ({ avvio: Su.stacco, spezzato: Su.schianto, schianto: Su.colpo, storto: () => Su.cigolio(1), vibra: Su.colpo }[e] || (() => 0))(); if (p.sbatte > .2 && Math.random() < dt * 9) Su.colpo(); if (p.cricca > .5 && !p.esito && Math.random() < dt * 5) Su.cigolio(p.cricca); forzeOra(p); aggiornaProva();
@@ -198,7 +199,9 @@ function clic(e) {
   else if (d.str) { if (d.str === 'metro') { metro = !metro; primo = null; } else { const k = { targa: 'kW', giri: 'n', angolo: 'beta', volano: 'mv' }[d.str]; annota(k); avvisa({ kW: `Il motore dà ${num(inc.kW, 1)} kW.`, n: `L’albero fa ${num(inc.n)} giri al minuto.`, beta: `La cinghia tira a ${S.mis.beta}° sotto l’orizzontale.`, mv: `La puleggia-volano ha massa ${inc.volano} kg.` }[k]); if (S.liv !== 'osservazione' && 'kW' in S.mis && 'n' in S.mis) metro = true; } disegnaCorpo(); segni(); }
   else if (d.passo) { S.passo = +d.passo; S.posto = null; disegnaCorpo(); } else if (d.form) { const p = P()[S.passo], st = S.calc[p.id] ||= {}; st.f = +d.form; st.msg = ''; st.posti = {}; if (p.formule[st.f].ok) Su.bip(); else { sbaglio(S, 'formula', p.id); Su.no(); } salva(); disegna(); } else if (d.posto) { const st = S.calc[P()[S.passo].id]; if (st.posti) delete st.posti[d.posto]; S.posto = d.posto; disegnaCorpo(); } else if (d.dato) scegliDato(d.dato); else if (d.prev) inizia(d.prev);
 }
+let rit = 1;   // velocità scelta dallo studente
 function ciclo(t) {
+  rit = ritmo(S && pr && !pr.finita && !['indagine', 'capisci'].includes(S.scheda) ? pr.auto ? 'inizio' : 'prova' : null, pr?.auto ? .5 : 1);
   const dt = Math.min(.1, (t - (ciclo.t || t)) / 1000); ciclo.t = t; if (!document.hidden && S && !S.fatto) S.tempo += dt; if (document.hidden) motore(0, 0); sc.muove = false; if (!['indagine', 'capisci'].includes(S.scheda)) passaTempo(dt); else motore(0, 0);
   if (film?.va) { film.i += dt * 40 * .25 * veloce; if (film.i >= film.q.length - 1) { film.i = film.q.length - 1; film.va = false; } mostraFilm(); } if (sc.disegna(dt)) segni(); requestAnimationFrame(ciclo);
 }

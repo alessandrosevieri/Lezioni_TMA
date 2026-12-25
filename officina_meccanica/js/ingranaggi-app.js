@@ -27,6 +27,7 @@ const btn = (a, b, c, d) => `<div class="leve" style="margin:0 0 9px"><button da
 const scelta = (C, monta, k, val, t) => { const v = C.S.cfg[k], d = val.reduce((a, b) => Math.abs(b - v) < Math.abs(a - v) ? b : a); return monta(t, [`[data-sposta=${k}][data-d="${k === 'z2' && d > v + 9 ? 10 : k === 'z2' && d < v - 9 ? -10 : d > v ? 1 : -1}"]`]); };
 
 missione({
+  ritmo: false,
   id: 'ingranaggi', DATI, TESTI, SCHEDE, SCOPO, F, passi, oss: ['kW', 'n2', 'a', 'C'], vistaInizio: 'banco', vistaProva: 'insieme', vistaFine: 'vicino', attesa: { ok: .8, giri: .8 },
   previsioni: [['ok', 'Sì, regge'], ['rotto', 'Si spezza un dente'], ['sottotaglio', 'Pignone debole al piede'], ['giri', 'Velocità sbagliata']],
   misure: { kW: { nome: 'P', un: 'kW', dec: 1, str: 'targa', val: i => i.kW }, n1: { nome: 'n₁', un: 'giri/min', str: 'targa', val: i => i.n1 }, n2: { nome: 'n₂', un: 'giri/min', str: 'argano', val: i => i.n2 }, a: { nome: 'a', un: 'mm', str: 'interasse', val: i => i.a }, C: { nome: 'C catalogo', un: 'N', str: 'catalogo', nascosto: 1, val: (i, c) => DATI.C[c.m] } },
