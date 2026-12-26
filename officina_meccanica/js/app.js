@@ -9,6 +9,7 @@ import { S as Su, suono, sveglia } from './suono.js';
 import { decodifica, confronta, linkSfida, pulisci } from './sfida.js';
 import { riprendibile } from './comune.js';
 import { ritmo } from './ritmo.js';
+import { percorso } from './percorso.js';
 
 const $ = s => document.querySelector(s), C = D.gru, GR = 180 / Math.PI, Q = new URLSearchParams(location.search);
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
@@ -18,7 +19,7 @@ let S, inc, sc, col = null, film = null, sfida = null, docente = false, tenuti =
 
 // ---------- Avvio ----------------------------------------------------------
 function nuovo(n, liv, extra = {}) {
-  S = { n, liv, cfg: { foro: 0, sfilo: 1.0, gambe: .5, dischi: 0, braccio: 'q50' }, previsto: null, mis: {}, calc: {}, passo: 0, scheda: 'inizio', prove: 0, rotture: 0, aiuti: {}, pen: nuove(), ver: null, tempo: 0, vincolo: null, fatto: null, prev: null, azzeccate: 0, provMax: D.collaudiMax, ...extra };
+  S = { n, liv, cfg: { foro: 0, sfilo: 1.0, gambe: .5, dischi: 0, braccio: 'q50' }, previsto: null, mis: {}, calc: {}, passo: 0, scheda: 'inizio', prove: 0, rotture: 0, aiuti: {}, pen: nuove(), ver: null, tempo: 0, vincolo: null, fatto: null, prev: null, azzeccate: 0, provMax: D.collaudiMax, ...(S?.n === n && S.liv === liv && !extra.ver ? { sto: S.sto, letto: S.letto } : {}), ...extra };
   prepara();
 }
 function prepara() { inc = F.incarico(S.n, S.liv); col = null; film = null; sc.incarico(inc); sc.monta(S.cfg); sc.motore.pallino.visible = false; sc.vista(S.scheda === 'inizio' ? 'vicino' : 'insieme', true); salva(); disegna(); }
@@ -93,7 +94,7 @@ function segni() {
 }
 
 // ---------- Pannello -------------------------------------------------------
-const TAB = [['misura', 'Misura'], ['monta', 'Monta'], ['calcola', 'Calcola'], ['collauda', 'Collauda']];
+const TAB = [['misura', 'Misura'], ['monta', 'Scegli'], ['calcola', 'Calcola'], ['collauda', 'Collauda']];
 function disegna() {
   $('#sotto').textContent = `Incarico ${S.n} · ${LIVELLI[S.liv]}${S.ver ? ' · verifica' : docente ? ' · incarico assegnato' : ''}${persi(S) ? ` · penalità −${persi(S)}` : ''}`;
   const n = $('#schede'), ini = S.scheda === 'inizio'; n.hidden = ini || S.scheda === 'capisci';
@@ -101,13 +102,13 @@ function disegna() {
   const f = $('#fascia'), r = []; if (sfida) r.push(`Da battere: ${esc(sfida.nome)}, indice ${sfida.ind} (${num(sfida.kg)} kg, ${num(sfida.eur)} €)`); if (S.vincolo) r.push(S.vincolo.testo); f.hidden = !r.length; f.textContent = r.join(' · ');
   disegnaCorpo(); segni(); sc.sporca();
 }
-function vai(id) { if (col && !col.esito && col.t > 0 && id !== 'collauda') { avvisa('Prima scarica la gru o finisci la prova.'); return; } if (id !== 'collauda') col = null; if (S.inCorso && S.prev && !col) { S.prev = null; S.inCorso = 0; if (S.aCaso) { S.pen.caso--; S.aCaso = 0; } } film = null; S.scheda = id; if (id === 'calcola' && S.liv === 'guidato') { const q = PASSI.findIndex(p => !fatto(p.id)); if (q >= 0) S.passo = q; } primo = null; nastro = null; sc.tendiNastro(); sc.forze(); $('#bForze').setAttribute('aria-pressed', false); sc.gru.sforzi = false; sc.monta(S.cfg); sc.motore.pallino.visible = false; if (id === 'misura') strumento = 'm1' in S.mis && S.liv !== 'osservazione' ? 'metro' : null; sc.vista(id === 'monta' || id === 'misura' ? 'lato' : 'insieme'); salva(); disegna(); $('#corpo').scrollTop = 0; }
+function vai(id) { if (col && !col.esito && col.t > 0 && id !== 'collauda') { Pz.cambio(); return; } if (id !== 'collauda') col = null; if (S.inCorso && S.prev && !col) { S.prev = null; S.inCorso = 0; if (S.aCaso) { S.pen.caso--; S.aCaso = 0; } } film = null; S.scheda = id; if (id === 'calcola' && S.liv === 'guidato') { const q = PASSI.findIndex(p => !fatto(p.id)); if (q >= 0) S.passo = q; } primo = null; nastro = null; sc.tendiNastro(); sc.forze(); $('#bForze').setAttribute('aria-pressed', false); sc.gru.sforzi = false; sc.monta(S.cfg); sc.motore.pallino.visible = false; if (id === 'misura') strumento = 'm1' in S.mis && S.liv !== 'osservazione' ? 'metro' : null; sc.vista(id === 'monta' || id === 'misura' ? 'lato' : 'insieme'); salva(); disegna(); $('#corpo').scrollTop = 0; }
 const passo = (campo, nome, nota, val) => { const l = LISTE[campo](), i = l.indexOf(S.cfg[campo]); return `<div class="riga"><div><b>${nome}</b><small>${nota}</small></div><div class="passo"><button data-meno="${campo}" aria-label="${nome}: meno" ${i <= 0 ? 'disabled' : ''}>−</button><output data-val="${campo}">${val}</output><button data-piu="${campo}" aria-label="${nome}: più" ${i >= l.length - 1 ? 'disabled' : ''}>+</button></div></div>`; };
 const scritto = { foro: () => num(S.cfg.foro * 1000) + ' mm', sfilo: () => num(S.cfg.sfilo * 1000) + ' mm', gambe: () => num(S.cfg.gambe * 1000) + ' mm', dischi: () => S.cfg.dischi + ' × 20 kg' };
 function aggiornaValori() { for (const o of document.querySelectorAll('[data-val]')) o.textContent = scritto[o.dataset.val](); }
 const sezione = b => { const k = .42; return `<svg viewBox="-20 -18 40 36" aria-hidden="true"><path fill-rule="evenodd" fill="#b9c0c4" d="M${-b.B * k / 2} ${-b.H * k / 2}h${b.B * k}v${b.H * k}h${-b.B * k}zM${-(b.B / 2 - b.s) * k} ${-(b.H / 2 - b.s) * k}v${(b.H - 2 * b.s) * k}h${(b.B - 2 * b.s) * k}v${-(b.H - 2 * b.s) * k}z"/></svg>`; };
 
-function disegnaCorpo() { const c = $('#corpo'), h = CORPI[S.scheda](); c.innerHTML = h; if (S.scheda === 'collauda') quadri(); adesso(); }
+function disegnaCorpo() { const c = $('#corpo'), h = Pz.leggo() ? Pz.apertura() : CORPI[S.scheda](); c.innerHTML = h; if (S.scheda === 'collauda') quadri(); Pz.dopo(); adesso(); }
 // ---------- «Adesso»: il prossimo passo, sempre visibile, con il comando che lampeggia ----------
 function prossimo() {
   const A = TESTI.adesso, c = S.cfg, v = F.verifica(inc, c), t = S.scheda, tab = x => `[role=tab][data-scheda=${x}]`, gui = S.liv === 'guidato' && !S.ver, lib = S.liv === 'libero' || (!!S.ver && S.liv !== 'osservazione'), vaiA = (x, testo) => [testo, [tab(x)]];
@@ -135,7 +136,7 @@ function prossimo() {
   if (!okF) return [A.formula, []]; const libero = p.slot.find(s => !st.posti?.[s[0]]); return libero ? [A.dato + (S.posto || libero[0]) + '.', []] : [A.conto, []];
 }
 function adesso() {
-  const o = $('#ora'), r = prossimo(); for (const e of document.querySelectorAll('.lampeggia')) e.classList.remove('lampeggia'); o.hidden = !r; if (!r) return;
+  const o = $('#ora'), r = Pz.adesso(Pz.leggo() ? null : prossimo()); for (const e of document.querySelectorAll('.lampeggia')) e.classList.remove('lampeggia'); o.hidden = !r; if (!r) return;
   o.dataset.sel = r[1].join('|'); const h = `<b>Adesso</b>${esc(r[0])}`; if (o.innerHTML !== h) o.innerHTML = h; for (const q of r[1]) document.querySelectorAll(q).forEach(e => { if (!e.disabled) e.classList.add('lampeggia'); });
 }
 const CORPI = {
@@ -261,7 +262,7 @@ function apriSfida() {
 }
 function menu() {
   const reg = memo.leggi('registro', []);
-  foglio(`<h2>Officina</h2><button class="secondario" data-az="altro" ${docente ? 'disabled' : ''}>Nuovo incarico</button>${S.ver ? '' : '<button class="secondario" data-az="daccapo">Ricomincia questo incarico</button>'}<button class="secondario" data-az="punti">Come si fanno i punti</button><button class="secondario" data-az="dati">Dati dell’incarico</button><button class="secondario" data-az="scopo">Scopo dell’esercitazione</button><button class="secondario" data-az="casa">Tutte le lezioni aperte</button><button class="secondario" data-az="schede">Schede tecniche</button>${docente ? '' : `<h3>Livello dei calcoli</h3><select class="campo" id="mLiv">${Object.entries(LIVELLI).map(([k, t]) => `<option value="${k}" ${S.liv === k ? 'selected' : ''}>${t}</option>`).join('')}</select>`}<label class="riga"><span>Suoni</span><input type="checkbox" id="mSuono" style="width:26px;height:26px" ${suono.attivo ? 'checked' : ''}></label><h3>Registro dei lavori</h3>${reg.length ? `<table>${reg.slice(0, 6).map(r => `<tr><td>N. ${r.n}, ${CLIENTI[r.v].veicolo}</td><td class="n">${num(r.kg, 1)} kg · ${r.eur} €</td><td class="n">${r.ind}</td></tr>`).join('')}</table>` : '<p class="tenue">Ancora nessun lavoro finito.</p>'}`);
+  foglio(`<h2>Officina</h2>${Pz.menu()}<button class="secondario" data-az="altro" ${docente ? 'disabled' : ''}>Nuovo incarico</button>${S.ver ? '' : '<button class="secondario" data-az="daccapo">Ricomincia questo incarico</button>'}<button class="secondario" data-az="punti">Come si fanno i punti</button><button class="secondario" data-az="dati">Dati dell’incarico</button><button class="secondario" data-az="casa">Tutte le lezioni aperte</button><button class="secondario" data-az="schede">Schede tecniche</button>${docente ? '' : `<h3>Livello dei calcoli</h3><select class="campo" id="mLiv">${Object.entries(LIVELLI).map(([k, t]) => `<option value="${k}" ${S.liv === k ? 'selected' : ''}>${t}</option>`).join('')}</select>`}<label class="riga"><span>Suoni</span><input type="checkbox" id="mSuono" style="width:26px;height:26px" ${suono.attivo ? 'checked' : ''}></label><h3>Registro dei lavori</h3>${reg.length ? `<table>${reg.slice(0, 6).map(r => `<tr><td>N. ${r.n}, ${CLIENTI[r.v].veicolo}</td><td class="n">${num(r.kg, 1)} kg · ${r.eur} €</td><td class="n">${r.ind}</td></tr>`).join('')}</table>` : '<p class="tenue">Ancora nessun lavoro finito.</p>'}`);
   if ($('#mLiv')) $('#mLiv').onchange = e => { memo.scrivi('livello', e.target.value); $('#foglio').close(); sfida = null; delete preseEl.foro.dataset.mossa; nuovo(S.n, e.target.value); }; $('#mSuono').onchange = e => { suono.attivo = e.target.checked; memo.scrivi('suono', suono.attivo); };
 }
 function dati() {
@@ -288,6 +289,9 @@ function clic(e) {
 }
 function tieni(k, v) { if (v) sveglia(); if (tenuti[k] !== v) { tenuti[k] = v; if (v) pompaT = .5; } }
 
+const Pz = percorso({ id: 'gru', banco: false, S: () => S, inBanco: () => !!col && !(col.t > 0) && S.scheda === 'collauda', inProva: () => !!col && col.t > 0 && S.scheda === 'collauda', fisso: k => k !== 'scarica', quanto: k => k === 'pompa' && col && col.lambda < 1 ? col.lambda * 100 : null, premi: k => tieni(k, true),
+  conti: () => PASSI.filter(p => S.calc[p.id]?.ok).map(p => [p.nome, S.calc[p.id].txt, p.id]),
+  cambia: inProva => { if (S.aCaso && !inProva) S.pen.caso--; S.aCaso = 0; S.inCorso = 0; S.prev = null; col = null; tenuti = {}; vai('monta'); }, tenuti: () => tenuti, molla: () => { tenuti = {}; disegnaCorpo(); segni(); }, salva, ridisegna: disegna, avvisa, foglio });
 let rit = 1;   // velocità scelta dallo studente
 function ciclo(t) {
   rit = ritmo(S && col && S.scheda !== 'capisci' ? 'prova' : null, 1);
@@ -303,7 +307,7 @@ function avvia() {
   addEventListener('pagehide', () => S && salva()); document.addEventListener('visibilitychange', () => { if (document.hidden && S) { tenuti = {}; salva(); } });
   try { sc = new Scena($('#tela'), $('#segni')); } catch (e) { $('#caricamento').textContent = 'Questo dispositivo non riesce ad aprire la grafica 3D. Prova con un browser aggiornato.'; console.warn(e); return; }
   suono.attivo = memo.leggi('suono', true); creaPrese(); document.addEventListener('click', clic);
-  const giu = e => { const b = e.target.closest('[data-tieni]'); if (b && !b.disabled) { e.preventDefault(); tieni(b.dataset.tieni, true); } }; document.addEventListener('pointerdown', giu); for (const ev of ['pointerup', 'pointercancel', 'blur']) addEventListener(ev, () => { tenuti = {}; }); document.addEventListener('contextmenu', e => { if (e.target.closest('[data-tieni],.presa')) e.preventDefault(); });
+  const giu = e => { const b = e.target.closest('[data-tieni]'); if (b && !b.disabled) { e.preventDefault(); tieni(b.dataset.tieni, true); } }; document.addEventListener('pointerdown', giu); for (const ev of ['pointerup', 'pointercancel', 'blur']) addEventListener(ev, () => { if (!Pz.tiene()) tenuti = {}; }); document.addEventListener('contextmenu', e => { if (e.target.closest('[data-tieni],.presa')) e.preventDefault(); });
   const tasti = { ' ': 'pompa', s: 'scarica', S: 'scarica', ArrowLeft: 'sposta' }; addEventListener('keydown', e => { if (!col || S.scheda !== 'collauda' || e.target.matches('input,select')) return; const k = tasti[e.key]; if (k) { e.preventDefault(); tieni(k, true); } }); addEventListener('keyup', e => { const k = tasti[e.key]; if (k) tieni(k, false); });
   document.addEventListener('submit', e => { const f = e.target.closest('[data-conto]'); if (!f) return; e.preventDefault(); const id = f.dataset.conto, u = $('#u_' + id); conto(id, $('#i_' + id).value, u.value || u.textContent); });
   document.addEventListener('input', e => { if (e.target.id === 'moviola') { film.va = false; film.i = +e.target.value; mostraFilm(); } });

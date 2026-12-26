@@ -60,7 +60,17 @@ Simulazioni di officina per Tecnologie meccaniche e applicazioni.
 
 Regola fissa, da rispettare in ogni modifica: le pagine degli studenti e questo README non contengono rimandi ad altre viste.
 
+## Come è fatta una lezione
+1. **Istruzioni:** che cosa si vede, che cosa si deve capire, che cosa si fa, a che cosa serve.
+2. **Fasi:** Osserva, Misura, Scegli, Calcola, Monta, Prova, Capisci. La fase attiva è sempre scritta in alto.
+3. **Ripensamenti:** «Cambia scelta» funziona anche durante il montaggio e la prova.
+4. **Spiegazione finale:** che cosa è successo, procedura corretta, pericoli, errori frequenti.
+
+Testi delle spiegazioni: `officina_meccanica/js/guide.js`. Comportamento comune: `officina_meccanica/js/percorso.js`.
+
+La scheda dello studente (`scheda.html`) si compila da sola: misure, scelte, prove, conti e risposte. Resta sul dispositivo e contiene solo un soprannome.
+
 ## Segnalare un problema
-Il pulsante ⚑ è sempre presente, anche durante un compito. La segnalazione allega da sola lezione, dati e conti, senza nomi, e resta sul dispositivo finché non viene consegnata con un QR o un link. Quelle fatte durante un compito restano separate dalle altre. Nessun dato passa da un server.
+Il pulsante «⚑ Segnala» è sulla scena, in basso a sinistra, anche durante un compito. Le istruzioni iniziali di ogni lezione dicono dove si trova. La segnalazione allega da sola lezione, dati e conti, senza nomi, e resta sul dispositivo finché non viene consegnata con un QR o un link. Quelle fatte durante un compito restano separate dalle altre. Nessun dato passa da un server.
 
 Per pubblicare: *Settings → Pages → Deploy from a branch*, ramo `main`, cartella `/ (root)`.

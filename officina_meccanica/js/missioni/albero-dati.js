@@ -44,7 +44,7 @@ export const TESTI = {
     angolo: 'Premi «Goniometro»: la cinghia tira inclinata.', volano: 'Premi «Bilancia» per pesare la puleggia-volano.',
     misura: 'Con il metro tocca i punti ', vaiMisura: 'Ti manca una misura. Apri Misura: ', vaiCalcola: 'Apri Calcola: tocca al conto «{n}».',
     formula: 'Scegli la formula giusta.', dato: 'Tocca nel taccuino il dato che corrisponde a ', conto: 'Fai il conto con la calcolatrice, scrivi il risultato e scegli l’unità.', avanti: 'Conto giusto. Premi «Prossimo conto».',
-    vaiMonta: 'Apri Monta e prepara il nuovo albero.', cambia: 'L’albero vecchio si rompe. Cambia qualcosa: diametro, supporti, puleggia o acciaio.',
+    vaiMonta: 'Apri Scegli e prepara il nuovo albero.', cambia: 'L’albero vecchio si rompe. Cambia qualcosa: diametro, supporti, puleggia o acciaio.',
     occupato: 'Un supporto è troppo vicino o in un punto occupato: spostalo.', diametro: 'Scegli un diametro di almeno {n} mm.',
     troppo: 'Servirebbero {n} mm: troppo. Scegli un acciaio migliore, una puleggia più grande o avvicina il supporto.',
     rigido: 'Dal manuale: freccia {n} mm, troppa. Serve un albero più rigido: diametro maggiore o sbalzo minore.',

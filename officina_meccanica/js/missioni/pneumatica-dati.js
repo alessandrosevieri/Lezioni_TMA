@@ -12,7 +12,7 @@ export const SCOPO = { breve: 'Scopo: scegliere un cilindro, collegarlo alla val
 export const TESTI = {
   obiettivo: 'Scopri perché si ferma, poi rifai il comando: 10.000 cicli.', domanda: 'Lo spintore nuovo farà 10.000 cicli?', pulsante: 'Fai lavorare lo spintore', finisciProva: 'Finisci la prova dei cicli.',
   adesso: {
-    leva: 'Tieni premuta la leva della valvola e guarda il pistone.', rilascia: 'Il pistone è fuori: ora lascia la leva.', aspetta: 'Guarda il pistone: che cosa fa?', accusa: 'Che cosa manca a questo cilindro?', smonta: 'Leggi che cosa non va, poi premi «Rifai il comando».',
+    leva: 'Tieni premuta la leva della valvola e guarda il pistone.', rilascia: 'Il pistone è fuori: tocca di nuovo la leva per lasciarla.', aspetta: 'Guarda il pistone: che cosa fa?', accusa: 'Che cosa manca a questo cilindro?', smonta: 'Leggi che cosa non va, poi premi «Rifai il comando».',
     str: { targa: 'Premi «Targhetta dello spintore»: carico, corsa e velocità.', attrito: 'Premi «Tira il carrello»: quanto striscia?', manometro: 'Premi «Manometro»: a che pressione lavora la rete?', compressore: 'Premi «Targhetta del compressore»: quanta aria produce?' },
     scommetti: 'Prima di provare, scegli che cosa succederà.', tubo: 'Trascina il tubo acceso su un attacco della valvola.', apri: 'I tubi sono collegati. Apri l’aria.', corsa: 'Premi «Prova una corsa» e leggi la velocità.', stringi: 'Troppo veloce: stringi la vite, poi riprova.', allenta: 'Troppo lento: apri la vite, poi riprova.', avvia: 'La velocità è giusta. Avvia la produzione.', guasto: 'Così non lavora. Avvia e guarda che cosa succede.', durata: 'Tieni premuto «Fai lavorare lo spintore»: i cicli scorrono veloci.', vaiCollauda: 'Il cilindro è scelto. Apri Collauda.'
   },

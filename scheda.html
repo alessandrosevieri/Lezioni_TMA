@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="it"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#1d2022"><meta name="robots" content="noindex"><title>La mia scheda · Officina TMA</title><link rel="icon" href="data:,">
+<style>
+*{box-sizing:border-box}body{margin:0;background:#1d2022;color:#16191b;font:16px/1.45 "Avenir Next","Segoe UI",Roboto,system-ui,sans-serif}main{max-width:860px;margin:0 auto;padding:14px}
+.barra{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;margin:0 0 12px}.barra button,.barra a,.lista a{display:grid;place-items:center;min-height:48px;padding:6px 12px;border:1px solid #f29a2e;border-radius:11px;background:#26292c;color:#f0f1ef;font:600 15.5px inherit;font-family:inherit;text-decoration:none;cursor:pointer;text-align:center}.barra .p{background:#f29a2e;color:#231503}
+.avv{color:#b3babc;font-size:15px;margin:0 0 12px}.avv b{color:#f0f1ef}label.so{display:block;color:#b3babc;font-size:15px;margin:0 0 12px}label.so input{display:block;width:100%;max-width:300px;height:46px;margin-top:4px;padding:0 10px;border-radius:9px;border:1px solid #f29a2e;background:#26292c;color:#f0f1ef;font:16px inherit}
+article{background:#fff;border-radius:12px;padding:20px}h1{font-size:24px;margin:0 0 4px}article h2{font-size:17px;margin:18px 0 6px;color:#0b5b75}article h3{font-size:16px;margin:12px 0 4px}article p{margin:0 0 6px}.penna{display:none}
+table{border-collapse:collapse;width:100%;font-size:15px}td,th{border:1px solid #9aa3a7;padding:6px 8px;text-align:left;vertical-align:top}th{background:#e9eef0}td small{display:block;color:#4d5659;font-size:13px}.v{color:#176b3d}.r{color:#a8321f}.scorri{overflow-x:auto}.dato{display:inline-block;margin:0 6px 6px 0;padding:4px 9px;border-radius:8px;background:#e4f1ee}
+textarea{width:100%;padding:9px;border:1px solid #6b7478;border-radius:9px;font:16px/1.4 inherit;font-family:inherit;resize:vertical;color:#16191b;background:#fff}.risposta{padding:9px 11px;background:#eef2f3;border-radius:9px;white-space:pre-wrap;overflow-wrap:anywhere}.stampa{display:none}
+.lista{display:grid;gap:9px}.lista a{display:block;text-align:left;padding:12px 14px}.lista small{display:block;font-weight:400;color:#b3babc}h1.s{color:#f0f1ef;margin:18px 0 10px}
+button:focus-visible,a:focus-visible,textarea:focus-visible,input:focus-visible{outline:3px solid #74dcc6;outline-offset:2px}
+@media print{@page{size:A4;margin:12mm}body{background:#fff;font-size:10.5pt}main{padding:0;max-width:none}.barra,.avv,label.so,textarea{display:none}article{padding:0;border-radius:0}.penna{display:flex;gap:8px;align-items:flex-end;margin:8px 0}.penna i{flex:1;border-bottom:1px solid #16191b;height:18px}.penna i.c{flex:.4}.stampa{display:block;border:1px solid #9aa3a7;border-radius:6px;padding:6px 8px;min-height:44px;white-space:pre-wrap}table{font-size:9.5pt}tr,section.tue{break-inside:avoid}h2,h3{break-after:avoid}.scorri{overflow:visible}}
+</style></head>
+<body><main id="m"></main>
+<script type="module">
+import { mie, scriviMie, valida, disegnaScheda, linkScheda, ricevi, ricevute, titolo, quando, riuscita } from './officina_meccanica/js/schede.js';
+import { spacca, codice } from './officina_meccanica/js/segnala.js';
+import { pulisci } from './officina_meccanica/js/sfida.js';
+import { esc, memoria } from './officina_meccanica/js/comune.js';
+const m = document.querySelector('#m'), mem = memoria('');
+function lista() { const L = mie(); m.innerHTML = `<h1 class="s">Le mie schede</h1><p class="avv">Restano su questo dispositivo. Aprine una per rileggerla, stamparla o mandarla al docente.</p><div class="lista">${L.map(x => `<a href="#k=${esc(x.k)}"><b>${esc(titolo(x))}</b><small>Incarico ${esc(x.n)}, ${quando(x)}, ${x.p.length === 1 ? 'una prova' : x.p.length + ' prove'}${riuscita(x) ? ', riuscito' : ''}</small></a>`).join('') || '<p class="avv">Ancora nessuna. Si compilano da sole mentre fai una lezione.</p>'}</div><div class="barra" style="margin-top:14px"><a href="./">Tutte le lezioni</a></div>`; }
+function mostra(x, mia) {
+  m.innerHTML = `<div class="barra"><button class="p" id="st">Stampa o salva in PDF</button>${mia ? '<button id="inv">Manda al docente</button><a href="#">Le mie schede</a>' : ''}</div>${mia ? `<label class="so">Soprannome, se il docente lo ha chiesto. Non il tuo nome.<input id="so" maxlength="14" autocomplete="off" value="${esc(x.so || '')}"></label>` : ''}<p class="avv" id="av" role="status"></p><article>${disegnaScheda({ ...x, mia })}</article>`; document.title = titolo(x) + ' · scheda';
+  document.querySelector('#st').onclick = () => print(); if (!mia) return; const salva = () => scriviMie(mie().map(y => y.k === x.k ? x : y));
+  document.querySelector('#so').oninput = e => { x.so = pulisci(e.target.value); mem.scrivi('soprannome', x.so); salva(); };
+  for (const t of document.querySelectorAll('[data-w]')) t.oninput = () => { x[t.dataset.w] = t.value; t.nextElementSibling.textContent = t.value; salva(); };
+  document.querySelector('#inv').onclick = async e => { const url = linkScheda(x), av = document.querySelector('#av'); if (matchMedia('(pointer:coarse)').matches && navigator.share) { try { await navigator.share({ title: 'Scheda: ' + titolo(x), url }); return; } catch (q) { if (q.name === 'AbortError') return; } } try { await navigator.clipboard.writeText(url); e.target.textContent = 'Link copiato'; av.textContent = 'Incolla il link nel messaggio al docente. Contiene tutta la scheda.'; } catch { prompt('Copia il link:', url); } };
+}
+function apri() {
+  const h = location.hash; if (h.startsWith('#d=')) { const v = spacca(h.slice(3)), x = v?.[0]; if (!valida(x)) { m.innerHTML = '<h1 class="s">Link incompleto</h1><p class="avv">Fatti rimandare la scheda.</p>'; return; } mostra(x, false); if (mem.leggi('docente', null) && x.z !== codice()) document.querySelector('#av').innerHTML = ricevi(x) ? '<b>Scheda ricevuta.</b> È fra le schede degli studenti, su questo dispositivo.' : '<b>L’avevi già ricevuta.</b> Ora è aggiornata.'; return; }
+  if (h.startsWith('#r=')) { const x = ricevute()[+h.slice(3)]; if (x) { mostra(x, false); return; } }
+  const x = h.startsWith('#k=') && mie().find(y => y.k === h.slice(3)); if (x) mostra(x, true); else lista();
+}
+addEventListener('hashchange', () => { apri(); scrollTo(0, 0); }); apri();
+</script></body></html>

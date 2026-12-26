@@ -81,7 +81,7 @@ export const TESTI = {
     trascina: 'Trascina il gancio arancione dove, secondo te, il motore resterebbe in piano.',
     prevedi: 'Se ti convince, premi «È la mia previsione».',
     bilance: 'Che massa ha il motore? Premi «Leggi le bilance».',
-    vaiMonta: 'Apri Monta e prepara la gru.',
+    vaiMonta: 'Apri Scegli e prepara la gru.',
     gancio: 'Confronta le due bilance e sposta il gancio verso la parte più pesante.',
     gancioX: 'Sposta il gancio sul foro più vicino a x = ',
     allunga: 'Il gancio non arriva sul motore: allunga il braccio.',

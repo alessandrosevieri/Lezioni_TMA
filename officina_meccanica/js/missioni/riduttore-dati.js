@@ -12,7 +12,7 @@ export const SCOPO = { breve: 'Scopo: scegliere un riduttore che solleva il cari
 export const TESTI = {
   obiettivo: 'Scopri che cosa non va, poi monta un argano che faccia 3.000 salite.', domanda: 'L’argano nuovo farà 3.000 salite?', pulsante: 'Sali e scendi', finisciProva: 'Finisci la prova delle salite.',
   adesso: {
-    sali: 'Tieni premuto «Sali» e guarda il carico.', lascia: 'Il carico è su: lascia il pulsante.', accusa: 'Che cosa non va in questo argano?', smonta: 'Leggi che cosa non va, poi premi «Rifai l’argano».',
+    sali: 'Tieni premuto «Sali» e guarda il carico.', lascia: 'Il carico è su: tocca di nuovo il pulsante per fermare.', accusa: 'Che cosa non va in questo argano?', smonta: 'Leggi che cosa non va, poi premi «Rifai l’argano».',
     str: { bilancia: 'Premi «Targhetta del carico»: quanto pesa?', tamburo: 'Premi «Calibro sul tamburo»: che raggio ha?', velocita: 'Premi «Scheda di lavoro»: a che velocità deve salire?', motore: 'Premi «Contagiri del motore»: quanto gira?' },
     scommetti: 'Prima di provare, scegli che cosa succederà.', olio: 'Tieni premuto «Versa olio» fino a metà della spia.', scarica: 'Troppo olio: apri il tappo e fanne uscire un poco.', avvia: 'L’olio è a livello. Avvia l’argano.', durata: 'Tieni premuto «Sali e scendi»: le salite scorrono veloci.', vaiCollauda: 'L’argano è scelto. Apri Collauda.'
   },
