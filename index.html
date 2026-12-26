@@ -5,6 +5,7 @@
 <script type="module">
 import { LEZIONI, visibili, scelta } from './officina_meccanica/js/accesso.js';
 import { pulsanteSegnala } from './officina_meccanica/js/segnala.js';
+import './officina_meccanica/js/risultato.js';   // fa ripartire le consegne rimaste senza rete
 import { perAnno } from './officina_meccanica/js/programma.js';
 const v = await visibili(), q = new URLSearchParams(location.search), coda = q.has('lezioni') ? '?lezioni=' + scelta() + (q.has('anteprima') ? '&anteprima' : '') : '', e = document.querySelector('#elenco');
 if (q.has('docente')) document.querySelector('main').insertAdjacentHTML('beforeend', '<a id="area" href="docente.html?docente"><b>Area docente</b><span>Lezioni visibili, prove e verifiche.</span></a>'); // solo con ?docente

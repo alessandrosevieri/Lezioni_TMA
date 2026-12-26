@@ -3,7 +3,7 @@
 // L'indirizzo serve solo ad aggiungere righe: da qui il foglio non si può leggere. Fuori dal sito pubblicato si usa un indirizzo finto, così le prove non lo toccano mai.
 import { esc, memoria } from './comune.js';
 const FOGLIO = globalThis.location?.hostname?.endsWith('.github.io') ? 'https://script.google.com/macros/s/AKfycbywj-0bAv1bkmwq5JZtDtT0tZVrvGzwZ2np4oOqvSCTf8hiU3hD1LXSbIc_MlDPXNSZlQ/exec' : '/foglio-prova';
-export const VERSIONE = '2026-12-26.2';                                                            // da cambiare a ogni pubblicazione
+export const VERSIONE = '2026-12-26.3';                                                            // da cambiare a ogni pubblicazione
 const Q = new URLSearchParams(globalThis.location?.search || ''), mem = memoria(''), RADICE = new URL('../../', import.meta.url).href, MAX = 400;
 export const TIPI = { dato: 'Un dato è sbagliato', risultato: 'Il risultato atteso è sbagliato', testo: 'Una frase non è chiara', guasto: 'Qualcosa non funziona', idea: 'Ho un’idea' }, CARTELLE = { uso: 'Durante l’uso', compito: 'Durante i compiti' };
 // ---------- Archivio di quelle consegnate a mano, con QR o link, prima del foglio ----------
@@ -38,7 +38,7 @@ export const collega = f => { fonte = f; };                                     
 const corto = t => String(t || '').replace(/\s+/g, ' ').trim().slice(0, 45), prova = f => { try { return f(); } catch { return null; } };
 const segna = t => { if (t && !(azioni.at(-1) === t)) { azioni.push(t); if (azioni.length > 12) azioni.shift(); } };
 if (globalThis.addEventListener) {
-  addEventListener('click', e => { const b = e.target.closest?.('button,[role=tab],[data-presa],summary'); if (b && b.id !== 'bSegnala' && !b.closest('#segnala')) segna(corto(b.getAttribute('aria-label') || b.innerText || b.textContent || b.dataset.presa)); }, true);
+  addEventListener('click', e => { const b = e.target.closest?.('button,[role=tab],[data-presa],summary'); if (b && b.id !== 'bSegnala' && !b.closest('#segnala,[data-consegna-qui]')) segna(corto(b.getAttribute('aria-label') || b.innerText || b.textContent || b.dataset.presa)); }, true);
   addEventListener('change', e => { const c = e.target.closest?.('[data-conto]'); if (c && e.target.matches('input,select')) segna(`${c.dataset.conto}: ${corto(e.target.value)}`); }, true);   // solo i conti: i testi liberi e il soprannome non si leggono
 }
 function contesto(id) {

@@ -70,6 +70,13 @@ Testi delle spiegazioni: `officina_meccanica/js/guide.js`. Comportamento comune:
 
 La scheda dello studente (`scheda.html`) si compila da sola: misure, scelte, prove, conti e risposte. Resta sul dispositivo e contiene solo un soprannome.
 
+## Consegna delle verifiche
+Alla fine di una verifica lo studente scrive nome e classe e il risultato torna a chi ha creato il link. Il pannello è nel modulo comune `https://alessandrosevieri.github.io/consegna.js`, usato da più app: si importa da lì, non si copia qui.
+
+- `officina_meccanica/js/risultato.js` prepara i dati e tiene il pannello al suo posto. Compare anche dopo una verifica fallita o chiusa in anticipo con «Consegna adesso». Non compare in lezioni, esercitazioni e sfide.
+- Solo i link di tipo «Verifica» portano il parametro `consegna`. Va lasciato nell’indirizzo fino alla fine e non deve mai entrare in una segnalazione.
+- Ricaricare la pagina riprende la verifica, o mostra di nuovo il risultato: non la fa rifare.
+
 ## Segnalare un problema
 Il pulsante «⚑ Segnala» è sulla scena, in basso a sinistra, anche durante un compito. Le istruzioni iniziali di ogni lezione dicono dove si trova. Non toglie punti e non ferma il lavoro.
 

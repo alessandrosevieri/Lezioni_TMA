@@ -3,6 +3,8 @@ import { $, esc, memoria } from './comune.js';
 import { GUIDE } from './guide.js';
 import { codice, collega } from './segnala.js';
 import { S as Su } from './suono.js';
+import { nuove, indice, esitoVerifica } from './penalita.js';
+import { apri, metti, carica } from './risultato.js';
 const mem = memoria(''), RADICE = new URL('../../', import.meta.url).href, nudo = t => String(t).replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' ').trim();
 const NOMI = { osserva: 'Osserva', misura: 'Misura', scegli: 'Scegli', calcola: 'Calcola', monta: 'Monta', prova: 'Prova', capisci: 'Capisci' };
 const DICE = { osserva: 'guarda soltanto. Premi dove lampeggia.', domanda: 'hai visto: ora di’ che cosa non va.', causa: 'leggi la causa del guasto.', misura: 'raccogli i dati. La macchina non cambia.', scegli: 'ora decidi tu. Tocca e cambia i pezzi.', calcola: 'controlla con i numeri quello che hai scelto.', previsione: 'di’ che cosa ti aspetti.', monta: 'metti insieme i pezzi che hai scelto.', prova: 'la macchina lavora. Guarda se regge.', capisci: 'leggi che cosa è successo e perché.' };
@@ -19,7 +21,7 @@ export function percorso(H) {
   const apertura = () => `<div class="guida"><h2>Prima di cominciare</h2>${corpoGuida()}<div class="incolla"><button class="primario" data-pz="comincia">Ho letto, comincio</button></div></div>`;
 
   // ---------- In che fase sei
-  function stato() { const s = S(), t = s.scheda; if (t === 'inizio' || t === 'rompi') return ['osserva', corpo.querySelector('[data-acc]') ? 'domanda' : 'osserva']; if (t === 'indagine') return ['osserva', 'causa']; if (t === 'misura') return ['misura']; if (t === 'monta') return ['scegli']; if (t === 'calcola') return ['calcola']; if (t === 'capisci') return ['capisci']; return H.inProva() || H.banco === false && H.inBanco() ? ['prova'] : H.banco === false ? ['prova', 'previsione'] : ['monta', H.inBanco() ? 'monta' : 'previsione']; }
+  function stato() { const s = S(), t = s.scheda; if (t === 'inizio' || t === 'rompi') return ['osserva', corpo.querySelector('[data-acc]') ? 'domanda' : 'osserva']; if (t === 'indagine') return ['osserva', 'causa']; if (t === 'misura') return ['misura']; if (t === 'monta') return ['scegli']; if (t === 'calcola') return ['calcola']; if (t === 'capisci' || t === 'consegna') return ['capisci']; return H.inProva() || H.banco === false && H.inBanco() ? ['prova'] : H.banco === false ? ['prova', 'previsione'] : ['monta', H.inBanco() ? 'monta' : 'previsione']; }
   const fascia = document.createElement('div'); fascia.id = 'fasi'; $('.pannello header').after(fascia); const cambio = document.createElement('div'); cambio.id = 'cambio'; cambio.setAttribute('role', 'status'); cambio.hidden = true; $('.scena').append(cambio); let cT;
   function fasi() {
     if (leggo()) { fascia.innerHTML = ''; ultima = null; return; }
@@ -45,7 +47,14 @@ export function percorso(H) {
     const f = stato()[0], q = ['osserva', 'monta', 'prova'].includes(f) ? 15e3 : 45e3; if (ora && !leggo() && !tiene && !document.querySelector('dialog[open]') && f !== 'capisci' && Date.now() - Math.max(mosso, detto) > q && !(document.activeElement?.matches('input,textarea'))) { detto = Date.now(); H.avvisa('La lezione aspetta te. ' + ora, 6000); o.classList.remove('nuovo'); void o.offsetWidth; o.classList.add('nuovo'); }
   }, 150);
   // «Tieni premuto» diventa «Premi» quando il pulsante resta acceso da solo
-  const adesso = r => { if (leggo()) return ['Leggi le istruzioni, poi premi «Ho letto, comincio».', ['[data-pz=comincia]']]; if (!r) return S().scheda === 'capisci' ? ['Leggi la spiegazione, poi rispondi alla domanda con parole tue.', []] : r; const k = r[1].some(q => { const m = q.match(/data-tieni="?([a-z]+)/); return q === '#bDurata' || q === '#bPompa' || m && fisso(m[1]); }); return k ? [r[0].replace(/Tieni premut[oa](?= «Premi)/, 'Tocca').replace(/Tieni premut[oa]/, 'Premi').replace(/tieni premut[oa]/, 'premi'), r[1]] : r; };
+  const adesso = r => { if (leggo()) return ['Leggi le istruzioni, poi premi «Ho letto, comincio».', ['[data-pz=comincia]']]; if (finita()) return ['Consegna il risultato al docente, qui sotto.', []]; if (!r) return S().scheda === 'capisci' ? ['Leggi la spiegazione, poi rispondi alla domanda con parole tue.', []] : r; const k = r[1].some(q => { const m = q.match(/data-tieni="?([a-z]+)/); return q === '#bDurata' || q === '#bPompa' || m && fisso(m[1]); }); return k ? [r[0].replace(/Tieni premut[oa](?= «Premi)/, 'Tocca').replace(/Tieni premut[oa]/, 'Premi').replace(/tieni premut[oa]/, 'premi'), r[1]] : r; };
+
+  // ---------- Verifica: consegna alla fine, oppure prima se lo studente si ferma
+  const finita = () => !!S()?.ver && !!corpo.querySelector('[data-consegna-qui]'), aperta = () => !!S()?.ver && !finita(), CONSEGNA = '<button class="secondario" data-pz="consegna">Consegna adesso</button>';
+  function consegna() { H.foglio('<h2>Consegni adesso?</h2><p>La verifica si chiude e non puoi più riprenderla. Contano solo i calcoli già finiti.</p><button class="primario" data-pz="consegnaSi">Sì, chiudi la verifica</button>'); }
+  function consegnaSi() { $('#foglio').close(); if (!aperta()) return; const s = { ...S() }; if (s.inCorso) s.prove++; Object.assign(s, { inCorso: 0, prev: null, banco: null, tend: null, prov: null, scheda: 'consegna' }); s.consegnata = indice({ ...s, pen: s.pen || nuove() }, { ok: false, costo: 0, peso: 0, frazione: H.nec(), giusta: false }).parziale; acceso = null; H.molla(); H.rientra(s); H.salva(); H.avvisa('Verifica chiusa. Ora consegna il risultato.', 4000); corpo.scrollTop = 0; }
+  const consegnata = () => '<h2 class="esito r">Consegnata prima della fine</h2><p>Hai chiuso la verifica senza arrivare a un collaudo riuscito.</p>' + esitoVerifica(S(), false, { parziale: S().consegnata }, H.id);
+  if (new URLSearchParams(location.search).get('verifica')) carica().catch(() => {});             // subito, così alla fine il pannello è già pronto anche senza rete
 
   // ---------- Tornare indietro
   function torna() { if (S().scheda !== 'collauda' || !(H.inBanco() || H.inProva())) return; const d = document.createElement('div'); d.className = 'torna'; d.innerHTML = `<button data-pz="cambia">↩ Cambia scelta</button>${H.rimonta && !H.inProva() ? '<button data-pz="rimonta">⟲ Rimonta da capo</button>' : ''}`; corpo.append(d); }
@@ -79,14 +88,14 @@ export function percorso(H) {
   document.addEventListener('click', e => {
     const a = e.target.closest?.('[data-acc]'), p = e.target.closest?.('[data-prev]'); if (a && !leggo()) sto().acc = nudo(a.getAttribute('aria-label') || a.textContent); if (p) { sto().prevT = nudo(p.textContent); sto().dom = nudo(corpo.querySelector('.dice')?.textContent || ''); }
     const b = e.target.closest?.('[data-pz]'); if (!b) return; e.stopPropagation(); ({
-      comincia() { S().letto = 1; mosso = Date.now(); Su.scatto(); H.salva(); H.ridisegna(); corpo.scrollTop = 0; }, istruzioni() { H.foglio('<h2>Istruzioni della lezione</h2>' + corpoGuida()); }, cambia: chiediCambio, ferma() { $('#foglio').close(); fai(); }, rimonta() { acceso = null; H.rimonta(); H.avvisa('Rimonti da capo. Non hai perso niente.'); }, segna, scheda() { archivia(); window.open(RADICE + 'scheda.html#k=' + sto().k, '_blank'); }, schede() { window.open(RADICE + 'scheda.html', '_blank'); }
+      comincia() { S().letto = 1; mosso = Date.now(); Su.scatto(); H.salva(); H.ridisegna(); corpo.scrollTop = 0; }, istruzioni() { H.foglio('<h2>Istruzioni della lezione</h2>' + corpoGuida()); }, cambia: chiediCambio, consegna, consegnaSi, ferma() { $('#foglio').close(); fai(); }, rimonta() { acceso = null; H.rimonta(); H.avvisa('Rimonti da capo. Non hai perso niente.'); }, segna, scheda() { archivia(); window.open(RADICE + 'scheda.html#k=' + sto().k, '_blank'); }, schede() { window.open(RADICE + 'scheda.html', '_blank'); }
     })[b.dataset.pz]?.();
   }, true);
   document.addEventListener('submit', e => { const id = e.target.closest?.('[data-conto]')?.dataset.conto; if (id) setTimeout(() => { const c = S().calc[id]; if (c && !c.ok && c.msg && c.scr) { sto().x[id] = (sto().x[id] || 0) + 1; H.salva(); } }, 0); }, true);
   document.addEventListener('input', e => { const w = e.target.dataset?.w; if (w) { sto()[w] = e.target.value; clearTimeout(bn); bn = setTimeout(() => { H.salva(); archivia(); }, 400); } });
   // Da chiamare ogni volta che il pannello è ridisegnato
   function dopo() {
-    document.body.classList.toggle('leggo', leggo()); if (leggo()) { fasi(); return; } leggiPannello(); raccogli(); const s = S(); if (s.scheda === 'capisci') spiega(); torna(); if (s.scheda === 'monta') { const b = document.createElement('button'); b.className = 'secondario'; b.dataset.pz = 'segna'; b.textContent = `Scrivi questa scelta nella scheda${sto().g.length ? ` (${sto().g.length})` : ''}`; corpo.append(b); } const v = corpo.querySelector('.scopo'); if (v) { v.dataset.pz = 'istruzioni'; delete v.dataset.az; v.innerHTML = '<u>Rileggi le istruzioni</u>'; } fasi(); pulsanti();
+    if (S().ver) apri(S(), H.id); document.body.classList.toggle('leggo', leggo()); if (leggo()) { fasi(); return; } leggiPannello(); raccogli(); const s = S(); if (s.scheda === 'capisci') spiega(); torna(); if (s.scheda === 'monta') { const b = document.createElement('button'); b.className = 'secondario'; b.dataset.pz = 'segna'; b.textContent = `Scrivi questa scelta nella scheda${sto().g.length ? ` (${sto().g.length})` : ''}`; corpo.append(b); } const v = corpo.querySelector('.scopo'); if (v) { v.dataset.pz = 'istruzioni'; delete v.dataset.az; v.innerHTML = '<u>Rileggi le istruzioni</u>'; } if (aperta() && !H.inBanco() && !H.inProva()) corpo.insertAdjacentHTML('beforeend', CONSEGNA); fasi(); pulsanti(); metti();
   }
-  return { leggo, apertura, dopo, adesso, fasi, tiene: () => !!acceso, spegni, sto, cambio: chiediCambio, menu: () => '<button class="secondario" data-pz="istruzioni">Istruzioni della lezione</button><button class="secondario" data-pz="schede">Le mie schede</button>' };
+  return { leggo, apertura, dopo, adesso, fasi, tiene: () => !!acceso, spegni, sto, cambio: chiediCambio, consegnata, menu: () => (aperta() ? CONSEGNA : '') + '<button class="secondario" data-pz="istruzioni">Istruzioni della lezione</button><button class="secondario" data-pz="schede">Le mie schede</button>' };
 }

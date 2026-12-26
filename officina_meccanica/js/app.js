@@ -97,7 +97,7 @@ function segni() {
 const TAB = [['misura', 'Misura'], ['monta', 'Scegli'], ['calcola', 'Calcola'], ['collauda', 'Collauda']];
 function disegna() {
   $('#sotto').textContent = `Incarico ${S.n} · ${LIVELLI[S.liv]}${S.ver ? ' · verifica' : docente ? ' · incarico assegnato' : ''}${persi(S) ? ` · penalità −${persi(S)}` : ''}`;
-  const n = $('#schede'), ini = S.scheda === 'inizio'; n.hidden = ini || S.scheda === 'capisci';
+  const n = $('#schede'), ini = S.scheda === 'inizio'; n.hidden = ini || ['capisci', 'consegna'].includes(S.scheda);
   n.innerHTML = TAB.filter(t => t[0] !== 'calcola' || S.liv !== 'osservazione').map(([id, t]) => `<button role="tab" data-scheda="${id}" aria-selected="${S.scheda === id}">${t}</button>`).join('');
   const f = $('#fascia'), r = []; if (sfida) r.push(`Da battere: ${esc(sfida.nome)}, indice ${sfida.ind} (${num(sfida.kg)} kg, ${num(sfida.eur)} €)`); if (S.vincolo) r.push(S.vincolo.testo); f.hidden = !r.length; f.textContent = r.join(' · ');
   disegnaCorpo(); segni(); sc.sporca();
@@ -108,7 +108,7 @@ const scritto = { foro: () => num(S.cfg.foro * 1000) + ' mm', sfilo: () => num(S
 function aggiornaValori() { for (const o of document.querySelectorAll('[data-val]')) o.textContent = scritto[o.dataset.val](); }
 const sezione = b => { const k = .42; return `<svg viewBox="-20 -18 40 36" aria-hidden="true"><path fill-rule="evenodd" fill="#b9c0c4" d="M${-b.B * k / 2} ${-b.H * k / 2}h${b.B * k}v${b.H * k}h${-b.B * k}zM${-(b.B / 2 - b.s) * k} ${-(b.H / 2 - b.s) * k}v${(b.H - 2 * b.s) * k}h${(b.B - 2 * b.s) * k}v${-(b.H - 2 * b.s) * k}z"/></svg>`; };
 
-function disegnaCorpo() { const c = $('#corpo'), h = Pz.leggo() ? Pz.apertura() : CORPI[S.scheda](); c.innerHTML = h; if (S.scheda === 'collauda') quadri(); Pz.dopo(); adesso(); }
+function disegnaCorpo() { const c = $('#corpo'), h = Pz.leggo() ? Pz.apertura() : S.scheda === 'consegna' ? Pz.consegnata() : CORPI[S.scheda](); c.innerHTML = h; if (S.scheda === 'collauda') quadri(); Pz.dopo(); adesso(); }
 // ---------- «Adesso»: il prossimo passo, sempre visibile, con il comando che lampeggia ----------
 function prossimo() {
   const A = TESTI.adesso, c = S.cfg, v = F.verifica(inc, c), t = S.scheda, tab = x => `[role=tab][data-scheda=${x}]`, gui = S.liv === 'guidato' && !S.ver, lib = S.liv === 'libero' || (!!S.ver && S.liv !== 'osservazione'), vaiA = (x, testo) => [testo, [tab(x)]];
@@ -136,7 +136,7 @@ function prossimo() {
   if (!okF) return [A.formula, []]; const libero = p.slot.find(s => !st.posti?.[s[0]]); return libero ? [A.dato + (S.posto || libero[0]) + '.', []] : [A.conto, []];
 }
 function adesso() {
-  const o = $('#ora'), r = Pz.adesso(Pz.leggo() ? null : prossimo()); for (const e of document.querySelectorAll('.lampeggia')) e.classList.remove('lampeggia'); o.hidden = !r; if (!r) return;
+  const o = $('#ora'), r = Pz.adesso(Pz.leggo() || S.scheda === 'consegna' ? null : prossimo()); for (const e of document.querySelectorAll('.lampeggia')) e.classList.remove('lampeggia'); o.hidden = !r; if (!r) return;
   o.dataset.sel = r[1].join('|'); const h = `<b>Adesso</b>${esc(r[0])}`; if (o.innerHTML !== h) o.innerHTML = h; for (const q of r[1]) document.querySelectorAll(q).forEach(e => { if (!e.disabled) e.classList.add('lampeggia'); });
 }
 const CORPI = {
@@ -232,14 +232,14 @@ function promuovi(i) { const o = Object.keys(LIVELLI), k = o.indexOf(S.liv); if 
 function mostraFilm() { const f = film.q[Math.min(film.q.length - 1, Math.floor(film.i))]; if (!f) return; sc.posa(f); sc.gru.colora(f.sigma / D.acciaio.ReL); sc.forze($('#bForze').getAttribute('aria-pressed') === 'true' ? forzeStatiche(sc, inc, S.cfg, f) : []); const r = $('#moviola'); if (r) r.value = film.i; }
 const barra = (n, v, max, col, t) => `<div class="barra"><span>${n}</span><i style="width:${Math.min(100, v / max * 100).toFixed(1)}%;background:${col}"></i><b>${t}</b></div>`;
 function capisci() {
-  if (S.ultimo.interrotta) return `<h2 class="esito r">Collaudo interrotto</h2><p>Hai fermato la prova o chiuso la pagina: il collaudo è contato.</p>${S.prove >= S.provMax ? esitoVerifica(S, false, S.ultimo.ind) : '<button class="primario" data-az="ripara">Continua</button>'}`;
+  if (S.ultimo.interrotta) return `<h2 class="esito r">Collaudo interrotto</h2><p>Hai fermato la prova o chiuso la pagina: il collaudo è contato.</p>${S.prove >= S.provMax ? esitoVerifica(S, false, S.ultimo.ind, 'gru') : '<button class="primario" data-az="ripara">Continua</button>'}`;
   const u = S.ultimo, v = u.v, e = u.vinc ? TESTI.esiti[u.esito] : { t: 'Regge, ma il vincolo non è rispettato', d: S.vincolo.testo }, mx = Math.max(v.Ms, v.Mr * 1.5, 1), buono = u.ind.totale > 0, fine = S.prove >= S.provMax && !buono, N = { ok: 'regge', ribaltata: 'si ribalta', piegato: 'si piega', inclinato: 'ruota' };
   const riga = (n, val, min, ok) => `<tr><td>${n}</td><td class="n ${ok ? 'v' : 'r'}">${val} ${ok ? '✓' : '✗'}</td><td class="n">${min}</td></tr>`;
   let h = `<h2 class="esito ${buono ? 'v' : 'r'}">${e.t}</h2><p>${e.d}</p>${!buono && !S.ver && u.vinc && TESTI.rimedi[u.esito] ? `<div class="resp"><b>Come rimediare.</b> ${TESTI.rimedi[u.esito]}</div>` : ''}${film?.q.length > 5 ? `<label class="tit" for="moviola">Moviola: trascina, oppure rivedi al rallentatore</label><input type="range" id="moviola" min="0" max="${film.q.length - 1}" value="${film.i}"><button class="secondario" data-az="rivedi">Rivedi al rallentatore</button>` : ''}
   <div class="barre" style="margin-top:14px">${barra('Ribalta', v.Mr, mx, 'var(--male)', num(v.Mr) + ' N·m')}${barra('Tiene giù', v.Ms, mx, 'var(--bene)', num(v.Ms) + ' N·m')}</div>
   <table><tr><th>Margini</th><th style="text-align:right">La tua gru</th><th style="text-align:right">Richiesto</th></tr>${riga('Ribaltamento K', v.K > 99 || v.K == null ? '∞' : num(v.K, 2), '≥ 1,50', v.K >= 1.5 - 1e-9 || v.K == null)}${riga('Sicurezza del braccio', num(v.gR, 2), '≥ 3,00', v.gR >= 3 - 1e-9)}${riga('Inclinazione motore', num(Math.abs(v.teta), 1) + '°', '≤ 5,0°', Math.abs(v.teta) <= 5)}<tr><td>Tensione · freccia</td><td class="n" colspan="2">${num(v.sigma)} N/mm² · ${num(v.freccia, 1)} mm</td></tr></table>
   <p class="tenue">Avevi previsto: ${N[u.prev]}. ${u.giusta ? 'Previsione giusta.' : 'È andata diversamente.'}${S.previsto != null ? ` Il tuo primo gancio era a ${num(Math.abs(S.previsto - inc.xG) * 1000)} mm dal baricentro.` : ''}</p>`;
-  if (S.ver && (buono || S.prove >= S.provMax)) return h + esitoVerifica(S, buono, u.ind);
+  if (S.ver && (buono || S.prove >= S.provMax)) return h + esitoVerifica(S, buono, u.ind, 'gru');
   if (buono) {
     const p = u.ind.voci; h += `<div class="indice"><b>${u.ind.totale}</b><span class="tenue">indice tecnico su 100</span></div><p class="tenue">${elenco(p)}</p>`;
     if (sfida) { const k = confronta(S.fatto, sfida); h += `<div class="resp ${k > 0 ? 'bene' : ''}">${k > 0 ? `Hai battuto ${esc(sfida.nome)}: ${S.fatto.ind} a ${sfida.ind}.` : k === 0 ? 'Pari esatto.' : `${esc(sfida.nome)} resta davanti: ${sfida.ind} a ${S.fatto.ind}.`}</div>`; }
@@ -289,7 +289,7 @@ function clic(e) {
 }
 function tieni(k, v) { if (v) sveglia(); if (tenuti[k] !== v) { tenuti[k] = v; if (v) pompaT = .5; } }
 
-const Pz = percorso({ id: 'gru', banco: false, S: () => S, inBanco: () => !!col && !(col.t > 0) && S.scheda === 'collauda', inProva: () => !!col && col.t > 0 && S.scheda === 'collauda', fisso: k => k !== 'scarica', quanto: k => k === 'pompa' && col && col.lambda < 1 ? col.lambda * 100 : null, premi: k => tieni(k, true),
+const Pz = percorso({ rientra: v => riprendiVerifica(v), nec: () => S.liv === 'osservazione' ? ['m1', 'm2', 'A-B'].filter(k => k in S.mis).length / 3 : PASSI.filter(q => fatto(q.id)).length / PASSI.length, id: 'gru', banco: false, S: () => S, inBanco: () => !!col && !(col.t > 0) && S.scheda === 'collauda', inProva: () => !!col && col.t > 0 && S.scheda === 'collauda', fisso: k => k !== 'scarica', quanto: k => k === 'pompa' && col && col.lambda < 1 ? col.lambda * 100 : null, premi: k => tieni(k, true),
   conti: () => PASSI.filter(p => S.calc[p.id]?.ok).map(p => [p.nome, S.calc[p.id].txt, p.id]),
   cambia: inProva => { if (S.aCaso && !inProva) S.pen.caso--; S.aCaso = 0; S.inCorso = 0; S.prev = null; col = null; tenuti = {}; vai('monta'); }, tenuti: () => tenuti, molla: () => { tenuti = {}; disegnaCorpo(); segni(); }, salva, ridisegna: disegna, avvisa, foglio });
 let rit = 1;   // velocità scelta dallo studente

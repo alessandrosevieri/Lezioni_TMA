@@ -1,6 +1,7 @@
 // Regole del punteggio, uguali per tutte le missioni. Si penalizza chi prova a caso, non chi sbaglia una volta.
 import { num } from './blocco.js';
 import { riquadroFinale } from './segnala.js';
+import { segnaposto, dati } from './risultato.js';
 export const REGOLE = {
   sicurezza: 20, costo: 15, peso: 15, prove: 20, calcoli: 30,      // punti massimi: fanno 100
   conto: 2,       // ogni risultato sbagliato dopo il primo nello stesso conto (in verifica anche il primo)
@@ -23,8 +24,8 @@ export function indice(S, { ok, costo, peso, frazione, giusta }) { // costo e pe
 }
 export const elenco = v => `Sicurezza ${v.sicurezza}/20 · costo ${v.costo}/15 · peso ${v.peso}/15 · prove ${v.prove}/20 · calcoli ${v.calcoli}/30`;
 export function regole(ver) { return `<h2>Come si fanno i punti</h2><p>Il massimo è 100. Conta più il ragionamento della velocità.</p><table>${[['Lavoro fatto con i margini richiesti', '20'], ['Costo e peso vicini al minimo', '15 + 15'], ['Pochi collaudi e nessuna rottura', '20'], ['Calcoli completi e previsione giusta', '30']].map(([a, b]) => `<tr><td>${a}</td><td class="n">${b}</td></tr>`).join('')}</table><h3>Che cosa toglie punti</h3><table>${[[ver ? 'Risultato sbagliato' : 'Risultato sbagliato, dal secondo nello stesso conto', R.conto], [ver ? 'Formula sbagliata' : 'Formula sbagliata, dalla seconda', R.formula], [ver ? 'Ogni aiuto' : 'Ogni aiuto, dal secondo', R.aiuto], ...(ver ? [] : [['Collaudo senza avere finito i calcoli', R.caso]]), ['Rottura', R.rottura], ['Collaudo in più', R.prova]].map(([a, b]) => `<tr><td>${a}</td><td class="n r">−${b}</td></tr>`).join('')}</table>${ver ? '<p>In verifica il collaudo si apre solo quando i calcoli sono finiti.</p>' : ''}`; }
-// Schermata finale della verifica, da mostrare al docente
-export function esitoVerifica(S, fatto, ind) {
+// Schermata finale della verifica: punteggio e, sotto, la consegna al docente
+export function esitoVerifica(S, fatto, ind, id) {
   const p = S.pen || nuove(), riga = (a, b) => `<tr><td>${a}</td><td class="n">${b}</td></tr>`, pt = fatto ? ind.totale : ind?.parziale ?? 0;
-  return `<div class="resp ${fatto ? 'bene' : ''}"><b>Verifica finita.</b> Mostra questa schermata al docente.</div>${riquadroFinale()}<div class="indice"><b>${pt}</b><span class="tenue">punti su 100</span></div>${ind?.voci ? (fatto ? `<p class="tenue">${elenco(ind.voci)}</p>` : '<p class="tenue">Il lavoro non è riuscito: contano solo i calcoli.</p>') : ''}<table>${riga('Incarico', S.n)}${riga('Collaudi usati', S.prove + ' su ' + S.provMax)}${riga('Rotture', S.rotture)}${riga('Risultati sbagliati', p.conti)}${riga('Formule sbagliate', p.formule)}${riga('Aiuti', p.aiuti)}${riga('Tempo', num(Math.max(1, S.tempo / 60)) + ' min')}</table>`;
+  return `<div class="resp ${fatto ? 'bene' : ''}"><b>Verifica finita.</b> Ora consegna il risultato, qui sotto.</div>${riquadroFinale()}<div class="indice"><b>${pt}</b><span class="tenue">punti su 100</span></div>${ind?.voci ? (fatto ? `<p class="tenue">${elenco(ind.voci)}</p>` : '<p class="tenue">Il lavoro non è riuscito: contano solo i calcoli.</p>') : ''}${segnaposto(dati(S, id, fatto, ind, R, p))}<table>${riga('Incarico', S.n)}${riga('Collaudi usati', S.prove + ' su ' + S.provMax)}${riga('Rotture', S.rotture)}${riga('Risultati sbagliati', p.conti)}${riga('Formule sbagliate', p.formule)}${riga('Aiuti', p.aiuti)}${riga('Tempo', num(Math.max(1, S.tempo / 60)) + ' min')}</table>`;
 }
