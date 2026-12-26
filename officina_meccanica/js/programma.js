@@ -2,7 +2,7 @@
 export const ANNI = [
   { a: 3, t: 'Terza', g: [
     { t: 'Sicurezza e ambiente', l: ['sicurezza', 'rumore'] }, { t: 'Misure e tolleranze', l: ['rugosita', 'tolleranze'] }, { t: 'Collegamenti', l: ['viti', 'linguette', 'giunti', 'freni', 'saldatura', 'chiodi'] }, { t: 'Materiali', l: ['metalli', 'plastica'] },
-    { t: 'Forze e moto', l: ['gru', 'forze', 'moto'] }, { t: 'Foratura e tornitura', l: ['foratura', 'tornitura'] }, { t: 'Aria compressa e pneumatica', l: ['aria', 'pneumatica'] }] },
+    { t: 'Statica', l: ['gru', 'forze'] }, { t: 'Dinamica', l: ['moto'] }, { t: 'Foratura e tornitura', l: ['foratura', 'tornitura'] }, { t: 'Aria compressa e pneumatica', l: ['aria', 'pneumatica'] }] },
   { a: 4, t: 'Quarta', g: [
     { t: 'Macchine semplici', l: ['paranco', 'martinetto'] }, { t: 'Resistenza dei materiali', l: ['trazione', 'flessione', 'albero', 'puntone'] }, { t: 'Perni, cuscinetti e tenute', l: ['bronzina', 'cuscinetti', 'guarnizioni'] }, { t: 'Trasmissione del moto', l: ['cinghie', 'catena', 'frizione', 'ingranaggi', 'riduttore'] },
     { t: 'Fresatura e rettifica', l: ['fresatura', 'rettifica'] }, { t: 'Cicli automatici e oleodinamica', l: ['cicli', 'oleodinamica'] }, { t: 'Calore e macchine termiche', l: ['calore', 'combustione', 'gas', 'motori', 'vapore'] }] },
