@@ -4,7 +4,7 @@
 <body><main><h1>Officina TMA</h1><p>Tecnologie meccaniche e applicazioni</p><div id="elenco"><p id="vuoto">Carico le lezioni…</p></div></main>
 <script type="module">
 import { LEZIONI, visibili, scelta } from './officina_meccanica/js/accesso.js';
-import { pulsanteSegnala, daConsegnare } from './officina_meccanica/js/segnala.js';
+import { pulsanteSegnala } from './officina_meccanica/js/segnala.js';
 import { perAnno } from './officina_meccanica/js/programma.js';
 const v = await visibili(), q = new URLSearchParams(location.search), coda = q.has('lezioni') ? '?lezioni=' + scelta() + (q.has('anteprima') ? '&anteprima' : '') : '', e = document.querySelector('#elenco');
 if (q.has('docente')) document.querySelector('main').insertAdjacentHTML('beforeend', '<a id="area" href="docente.html?docente"><b>Area docente</b><span>Lezioni visibili, prove e verifiche.</span></a>'); // solo con ?docente
@@ -12,5 +12,5 @@ const anni = perAnno(LEZIONI.filter(l => v.includes(l.id)));
 e.innerHTML = (anni.length > 1 ? `<nav aria-label="Anno di corso">${anni.map(a => `<button type="button" data-vai="${a.a}">${a.t}</button>`).join('')}</nav>` : '') + anni.map(a => `<section id="anno${a.a}">${anni.length > 1 ? `<h2 class="anno">${a.t}</h2>` : ''}${a.gruppi.map(g => `<h3>${g.t}</h3>` + g.lez.map(l => `<a href="${l.url.replace('index.html', '')}${coda}"><b>${l.titolo}</b><span>${l.sotto}</span></a>`).join('')).join('')}</section>`).join('') || `<p id="vuoto">Per ora non ci sono lezioni aperte. Torna quando lo dice il docente.</p>`;
 e.addEventListener('click', x => { const b = x.target.closest('[data-vai]'); if (b) document.querySelector('#anno' + b.dataset.vai).scrollIntoView({ behavior: 'smooth' }); });
 { let n = 0; try { n = JSON.parse(localStorage.getItem('off.schede') || '[]').length; } catch { /* niente memoria */ } document.querySelector('h1 + p').insertAdjacentHTML('afterend', `<p class="aiu">Un dato, una frase o un pulsante non ti tornano? Premi <b>⚑ Segnala</b>, qui in basso o dentro la lezione.</p>${n ? `<a class="sch" href="scheda.html"><b>Le mie schede</b><span>${n === 1 ? 'Una lezione svolta' : n + ' lezioni svolte'} su questo dispositivo</span></a>` : ''}`); }
-pulsanteSegnala(); const nd = daConsegnare().length; if (nd) document.querySelector('h1 + p').insertAdjacentHTML('afterend', `<button class="dacons" data-sg="consegna">Hai ${nd === 1 ? 'una segnalazione' : nd + ' segnalazioni'} da consegnare</button>`);
+pulsanteSegnala('', { nome: 'elenco' });
 </script></body></html>

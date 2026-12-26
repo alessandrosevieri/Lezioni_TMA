@@ -1,7 +1,7 @@
 // Il filo della lezione, uguale per tutte: istruzioni all'inizio, fasi, pulsanti che restano accesi, ripensamenti, spiegazione finale e scheda che si compila da sola.
 import { $, esc, memoria } from './comune.js';
 import { GUIDE } from './guide.js';
-import { codice } from './segnala.js';
+import { codice, collega } from './segnala.js';
 import { S as Su } from './suono.js';
 const mem = memoria(''), RADICE = new URL('../../', import.meta.url).href, nudo = t => String(t).replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' ').trim();
 const NOMI = { osserva: 'Osserva', misura: 'Misura', scegli: 'Scegli', calcola: 'Calcola', monta: 'Monta', prova: 'Prova', capisci: 'Capisci' };
@@ -15,7 +15,7 @@ export function percorso(H) {
   // Istruzioni sempre raggiungibili: stanno nel pannello, così la macchina resta visibile
   const leggo = () => S()?.scheda === 'inizio' && !S().letto;
   const sto = () => S().sto ||= { k: Math.random().toString(36).slice(2, 9), i: H.id, n: S().n, l: S().liv, ...(S().ver ? { v: 1 } : {}), d: Math.floor(Date.now() / 6e4), p: [], g: [], x: {}, f: 0, c: 0 };
-  const corpoGuida = () => `<h3>Che cosa vedi</h3><p>${G.v}</p><h3>Che cosa devi capire</h3><p><b>${G.c}</b></p><h3>Che cosa devi fare</h3><ol class="passi">${FASI().map(f => `<li><b>${FARE[f][0]}.</b> ${FARE[f][1]}</li>`).join('')}</ol><h3>A che cosa ti serve</h3><p>${G.s}</p><h3>Se sembra tutto fermo</h3><p>Leggi il riquadro <b>«Adesso»</b>: dice che cosa aspetta la lezione. Puoi sempre tornare indietro e cambiare scelta.</p><h3>Se qualcosa non torna</h3><p>Un dato, una frase o un pulsante ti sembrano sbagliati? Premi <b class="arancio">⚑ Segnala</b>, in basso a sinistra sulla scena. ${S().ver ? 'Non perdi punti.' : 'Non perdi punti e aiuti a correggere la lezione.'}</p><p class="tenue">Le tue scelte finiscono da sole nella tua scheda: alla fine la rileggi, la stampi o la mandi al docente.</p>`;
+  const corpoGuida = () => `<h3>Che cosa vedi</h3><p>${G.v}</p><h3>Che cosa devi capire</h3><p><b>${G.c}</b></p><h3>Che cosa devi fare</h3><ol class="passi">${FASI().map(f => `<li><b>${FARE[f][0]}.</b> ${FARE[f][1]}</li>`).join('')}</ol><h3>A che cosa ti serve</h3><p>${G.s}</p><h3>Se sembra tutto fermo</h3><p>Leggi il riquadro <b>«Adesso»</b>: dice che cosa aspetta la lezione. Puoi sempre tornare indietro e cambiare scelta.</p><h3>Se qualcosa non torna</h3><p>Un dato, una frase o un pulsante ti sembrano sbagliati? Premi <b class="arancio">⚑ Segnala</b>, in basso a sinistra sulla scena. Parte da sola e non perdi punti.</p><p class="tenue">Le tue scelte finiscono da sole nella tua scheda: alla fine la rileggi, la stampi o la mandi al docente.</p>`;
   const apertura = () => `<div class="guida"><h2>Prima di cominciare</h2>${corpoGuida()}<div class="incolla"><button class="primario" data-pz="comincia">Ho letto, comincio</button></div></div>`;
 
   // ---------- In che fase sei
@@ -57,6 +57,7 @@ export function percorso(H) {
   // Le quattro lezioni più vecchie non hanno un elenco delle scelte: si legge dal pannello
   function leggiPannello() { const k = sto(); if (S().scheda === 'monta') { const L = []; for (const r of corpo.querySelectorAll('.riga')) { const o = r.querySelector('output'), b = r.querySelector('b'); if (o && b) L.push([nudo(b.textContent), nudo(o.textContent)]); } for (const q of corpo.querySelectorAll('.scelta,.bracci')) { const t = q.previousElementSibling, b = q.querySelector('[aria-pressed=true] b'); if (b) L.push([t?.matches('.tit') ? nudo(t.textContent) : 'Scelta', nudo(b.textContent)]); } k.sc = L; } if (S().scheda === 'misura') k.mi = [...corpo.querySelectorAll('.taccuino .get:not(.vecchia)')].map(e => { const i = e.querySelector('i')?.textContent || ''; return [nudo(i), nudo(e.textContent.replace(i, ''))]; }); }
   H.scelte ||= () => sto().sc || []; H.misure ||= () => sto().mi || [];
+  collega({ S, fase: () => leggo() ? 'istruzioni' : stato()[0], scelte: () => H.scelte(S().cfg), misure: () => H.misure() });   // per «Segnala»
   // ---------- Spiegazione finale
   const el = a => `<ul>${a.map(x => `<li>${x}</li>`).join('')}</ul>`;
   function mosse() { const s = S(), k = sto(), L = [], m = H.misure(), q = k.p.at(-1); if (k.vera) L.push(k.acc ? `Hai osservato e hai detto: «${esc(k.acc)}». La causa vera: ${esc(k.vera)}.` : `Hai osservato il guasto: ${esc(k.vera)}.`); if (m.length) L.push(`Hai misurato: ${m.map(x => esc(x[0])).join(', ')}.`); if (q?.s.length) L.push(`Hai scelto: ${q.s.map(x => `${esc(x[0])} <b>${esc(x[1])}</b>`).join(', ')}.`); const c = H.conti(); if (c.length) L.push(`Hai finito ${c.length === 1 ? 'un conto' : c.length + ' conti'}${Object.keys(k.x).length ? `, correggendo ${Object.values(k.x).reduce((a, b) => a + b, 0)} errori` : ' senza errori'}.`.replace('correggendo 1 errori', 'correggendo un errore')); if (q?.p) L.push(`Avevi previsto: ${esc(q.p.toLowerCase())}. È finita così: ${esc(q.e.toLowerCase())}.`); if (s.prove > 1) L.push(`È la tua prova numero ${s.prove}.`); return L; }

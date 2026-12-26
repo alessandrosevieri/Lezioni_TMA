@@ -71,6 +71,12 @@ Testi delle spiegazioni: `officina_meccanica/js/guide.js`. Comportamento comune:
 La scheda dello studente (`scheda.html`) si compila da sola: misure, scelte, prove, conti e risposte. Resta sul dispositivo e contiene solo un soprannome.
 
 ## Segnalare un problema
-Il pulsante «⚑ Segnala» è sulla scena, in basso a sinistra, anche durante un compito. Le istruzioni iniziali di ogni lezione dicono dove si trova. La segnalazione allega da sola lezione, dati e conti, senza nomi, e resta sul dispositivo finché non viene consegnata con un QR o un link. Quelle fatte durante un compito restano separate dalle altre. Nessun dato passa da un server.
+Il pulsante «⚑ Segnala» è sulla scena, in basso a sinistra, anche durante un compito. Le istruzioni iniziali di ogni lezione dicono dove si trova. Non toglie punti e non ferma il lavoro.
+
+- **Dove arrivano:** ogni segnalazione parte da sola verso un foglio Google di chi cura il sito, con due schede separate, Lezioni e Verifiche. «Arrivata» compare solo quando il foglio conferma. Senza rete resta sul dispositivo e riparte dopo. I doppioni si scartano.
+- **Che cosa parte:** testo, codice del caso, scelte, valori scritti, ultime azioni, misura dello schermo, versione. Nessun nome, nessun soprannome.
+- **Codice del caso:** `FRENI-03-GUIDATO-SCEGLI` vuol dire freni, incarico 3, calcolo guidato, fase Scegli. È uguale per tutte le segnalazioni nate lì. Le altre pagine cominciano con `SITO`.
+- **Privacy:** l’indirizzo nel codice serve solo ad aggiungere righe, non a leggerle. Il contenuto del foglio non va mai messo in questo repository, che è pubblico.
+- **A ogni pubblicazione:** aggiorna `VERSIONE` in `officina_meccanica/js/segnala.js`. Fuori dal sito pubblicato l’indirizzo è finto: le prove non toccano il foglio.
 
 Per pubblicare: *Settings → Pages → Deploy from a branch*, ramo `main`, cartella `/ (root)`.

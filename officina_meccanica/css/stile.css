@@ -91,3 +91,4 @@ dialog{background:var(--piano);color:var(--testo);border:1px solid var(--linea);
 @media (max-width:950px) and (orientation:landscape){#fasi{padding:0 12px 2px}#fasi p{font-size:13px}#fasi ol{margin-bottom:3px}}
 @media (max-width:360px){.scena #bSegnala{padding:0 8px;font-size:13px}.ritmo>span{display:none}}
 @media (prefers-reduced-motion:reduce){#ora.nuovo{animation:none;outline:3px solid var(--testo)}}
+#segnala summary{min-height:40px;display:flex;align-items:center;cursor:pointer;color:#b3babc;font-size:15px}#segnala summary::before{content:'▸';margin-right:7px}#segnala details[open] summary::before{content:'▾'}#segnala .dati{overflow-wrap:anywhere}#segnala :focus-visible{outline:3px solid #74dcc6;outline-offset:2px}@media print{#bSegnala{display:none!important}}

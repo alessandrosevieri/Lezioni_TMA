@@ -143,6 +143,6 @@ Tutto è in `js/missioni/` (`gru-dati.js`, `albero-dati.js`, `cuscinetti-dati.js
 - In officina si usano solo gru marcate CE, entro i limiti del manuale. La zavorra aggiunta serve a studiare i momenti, non è una procedura di lavoro.
 
 ## Dati e privacy
-Nessun server e nessun account. Sul dispositivo restano solo livello, lavori fatti e soprannome facoltativo. Il punteggio nel link di una sfida si può falsificare: va bene per giocare, non per i voti.
+Nessun account. L’unica cosa che esce dal dispositivo è il testo di «Segnala», senza nomi. Sul dispositivo restano solo livello, lavori fatti e soprannome facoltativo. Il punteggio nel link di una sfida si può falsificare: va bene per giocare, non per i voti.
 
 Grafica: [Three.js](https://threejs.org), licenza MIT, in `js/vendor`.
